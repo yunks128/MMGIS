@@ -6,6 +6,7 @@ import F_ from '@basics/Formulae_/Formulae_'
 import L_ from '@basics/Layers_/Layers_'
 import Map_ from '@basics/Map_/Map_'
 import Globe_ from '@basics/Globe_/Globe_'
+import ToolController_ from '@basics/ToolController_/ToolController_'
 import CursorInfo from '@basics/UserInterface_/components/CursorInfo/CursorInfo'
 import calls from '@pre/calls'
 import {
@@ -13,6 +14,9 @@ import {
     formatStacBidx,
     normalizeTitilerExpression,
 } from '@basics/Layers_/LayerUtils'
+
+// Most STAC items listed for a point (the hover readout stays short)
+const STAC_POINT_MAX_ITEMS = 10
 
 //Add the tool markup if you want to do it this way
 var markup = [].join('\n')
@@ -31,6 +35,7 @@ var IdentifierTool = {
     MMWebGISInterface: null,
     mousemoveTimeout: null,
     mousemoveTimeoutMap: null,
+    mousemoveTimeoutGlobe: null,
     targetId: null,
     made: false,
 
@@ -103,6 +108,9 @@ var IdentifierTool = {
         this.targetId = null
         L_.unsubscribeOnLayerToggle('IdentifierTool')
         delete L_._toolCopyables.IdentifierTool
+        // Turning the Identifier off shouldn't leave the legend lit up.
+        IdentifierTool.resetLegendMatches()
+        this.highlightInLegend()
         this.made = false
     },
     fillURLParameters: function (url, layerUUID) {
@@ -161,23 +169,63 @@ var IdentifierTool = {
             ])
         }, 400)
     },
+    // Debounced like idPixelMap: without it every globe mousemove sent a point
+    // query. The position is read when the timer fires, where the mouse rests.
     idPixelGlobe: function (e) {
-        if (Globe_.litho.mouse)
-            IdentifierTool.idPixel(e, [
-                Globe_.litho.mouse.lng,
-                Globe_.litho.mouse.lat,
-                Globe_.litho.zoom,
-            ])
+        clearTimeout(IdentifierTool.mousemoveTimeoutGlobe)
+        IdentifierTool.mousemoveTimeoutGlobe = setTimeout(function () {
+            const mouse = Globe_.litho.mouse
+            // Over sky the last surface position is stale; clear instead.
+            if (mouse?.onSurface === false) IdentifierTool.clearCursor()
+            else if (mouse)
+                IdentifierTool.idPixel(e, [
+                    Globe_.litho.mouse.lng,
+                    Globe_.litho.mouse.lat,
+                    Globe_.litho.zoom,
+                ])
+        }, 400)
     },
     clearCursor: function (e) {
         clearTimeout(IdentifierTool.mousemoveTimeout)
         clearTimeout(IdentifierTool.mousemoveTimeoutMap)
+        clearTimeout(IdentifierTool.mousemoveTimeoutGlobe)
         CursorInfo.hide()
+        IdentifierTool.resetLegendMatches()
+        IdentifierTool.highlightInLegend()
+    },
+    // Mirror what the cursor resolved onto the Legend tool. Optional call:
+    // a mission may enable either tool without the other.
+    highlightInLegend: function () {
+        const numbers = IdentifierTool.legendMatches || {}
+        const labels = IdentifierTool.legendLabelMatches || {}
+        const layerUUIDs = new Set(
+            Object.keys(numbers).concat(Object.keys(labels))
+        )
+        const matches = []
+        layerUUIDs.forEach((layerUUID) => {
+            // The number first, then the colour-matched label.
+            const candidates = []
+            if (numbers[layerUUID] != null) candidates.push(numbers[layerUUID])
+            if (labels[layerUUID] != null) candidates.push(labels[layerUUID])
+            if (candidates.length > 0)
+                matches.push({ layerUUID: layerUUID, value: candidates })
+        })
+        ToolController_.getTool('LegendTool').highlightEntries?.(matches)
+    },
+    // Bumping the generation makes any read still in flight drop itself.
+    resetLegendMatches: function () {
+        IdentifierTool.legendMatches = {}
+        IdentifierTool.legendLabelMatches = {}
+        IdentifierTool.hoverGeneration =
+            (IdentifierTool.hoverGeneration || 0) + 1
     },
     //lnglatzoom is [lng,lat,zoom]
     //if trueValue is true, query the data layer for the value, else us the legend if possible
     idPixel: function (e, lnglatzoom, trueValue, selfish) {
         trueValue = trueValue || false
+        // A COG/STAC layer flips trueValue on below, so the flag cannot say
+        // whether this call starts a hover or refines one.
+        const startsNewHover = trueValue === false
         clearTimeout(IdentifierTool.mousemoveTimeout)
 
         //Find out the urls of the active tile layers
@@ -306,6 +354,11 @@ var IdentifierTool = {
         var liEls = []
         var colorString
         let copyableValues = {}
+        // Only a new hover starts a new set; the true-value pass refines it.
+        if (startsNewHover) IdentifierTool.resetLegendMatches()
+        const hoverGeneration = IdentifierTool.hoverGeneration
+        // The legend is republished once no read is outstanding.
+        let pendingValueReads = 0
         for (var i = 0; i < IdentifierTool.imageData.length; i++) {
             colorString = 'transparent'
             value = ''
@@ -358,20 +411,41 @@ var IdentifierTool = {
                     const d = data.data[j]
                     if (pxRGBA) {
                         if (trueValue) {
+                            pendingValueReads++
                             queryDataValue(
                                 d.url,
                                 lnglatzoom[0],
                                 lnglatzoom[1],
                                 d.bands,
                                 IdentifierTool.activeLayerNames[i],
-                                (function (pxRGBA, i, j) {
+                                (function (
+                                    pxRGBA,
+                                    i,
+                                    j,
+                                    layerUUID,
+                                    hoverGeneration
+                                ) {
                                     return function (value) {
+                                        // Drop a read that outlived its hover.
+                                        if (
+                                            hoverGeneration !==
+                                            IdentifierTool.hoverGeneration
+                                        )
+                                            return
+
+                                        pendingValueReads--
+
+                                        // A failed read says nothing about the
+                                        // pixel, so leave the readout as drawn.
+                                        if (value == null) {
+                                            if (pendingValueReads <= 0)
+                                                IdentifierTool.highlightInLegend()
+                                            return
+                                        }
+
                                         const d2 =
-                                            IdentifierTool.vars.data[
-                                                IdentifierTool.activeLayerNames[
-                                                    i
-                                                ]
-                                            ].data[j]
+                                            IdentifierTool.vars.data[layerUUID]
+                                                .data[j]
 
                                         let htmlValues = ''
                                         // first empty it
@@ -396,14 +470,20 @@ var IdentifierTool = {
                                             ) {
                                                 unit = d2.units[cnt]
                                             }
+                                            // A null/NaN reading is "no data", never 0
+                                            const raw = Array.isArray(value[v][1])
+                                                ? value[v][1][0]
+                                                : value[v][1]
                                             let valueParsed =
-                                                parseValue(
-                                                    value[v][1],
-                                                    d2.sigfigs,
-                                                    d2.scalefactor
-                                                ) +
-                                                '' +
-                                                unit
+                                                raw == null || Number.isNaN(raw)
+                                                    ? 'no data'
+                                                    : parseValue(
+                                                          value[v][1],
+                                                          d2.sigfigs,
+                                                          d2.scalefactor
+                                                      ) +
+                                                      '' +
+                                                      unit
 
                                             if (
                                                 value.length > 1 ||
@@ -426,10 +506,8 @@ var IdentifierTool = {
                                         copyableValues[
                                             `${
                                                 d.name ||
-                                                L_.layers.data[
-                                                    IdentifierTool
-                                                        .activeLayerNames[i]
-                                                ].display_name
+                                                L_.layers.data[layerUUID]
+                                                    .display_name
                                             }`
                                         ] = value
                                         L_._toolCopyables.IdentifierTool = {
@@ -444,12 +522,45 @@ var IdentifierTool = {
                                             `#identifierToolIdPixelCursorInfo_${i}_${j}`
                                         ).html(htmlValues)
 
+                                        if (cnt > 0 && value[0] != null) {
+                                            // Nodata arrives as [null], which
+                                            // coerces to 0 if left wrapped.
+                                            const raw = Array.isArray(
+                                                value[0][1]
+                                            )
+                                                ? value[0][1][0]
+                                                : value[0][1]
+                                            if (raw != null) {
+                                                const numeric = parseFloat(
+                                                    parseValue(
+                                                        raw,
+                                                        d2.sigfigs,
+                                                        d2.scalefactor
+                                                    )
+                                                )
+                                                if (!isNaN(numeric)) {
+                                                    IdentifierTool.legendMatches[
+                                                        layerUUID
+                                                    ] = numeric
+                                                }
+                                            }
+                                        }
+                                        if (pendingValueReads <= 0) {
+                                            IdentifierTool.highlightInLegend()
+                                        }
+
                                         $('#cursorInfo ul').css({
                                             width: '',
                                             height: '',
                                         })
                                     }
-                                })(pxRGBA, i, j)
+                                })(
+                                    pxRGBA,
+                                    i,
+                                    j,
+                                    IdentifierTool.activeLayerNames[i],
+                                    hoverGeneration
+                                )
                             )
                         } else {
                             if (
@@ -463,6 +574,11 @@ var IdentifierTool = {
                                         IdentifierTool.activeLayerNames[i]
                                     ]._legend
                                 )
+                                if (value != null && value !== '') {
+                                    IdentifierTool.legendLabelMatches[
+                                        IdentifierTool.activeLayerNames[i]
+                                    ] = value
+                                }
                             }
                         }
                         colorString =
@@ -522,6 +638,8 @@ var IdentifierTool = {
             null,
             true
         )
+
+        if (pendingValueReads <= 0) IdentifierTool.highlightInLegend()
 
         if (!trueValue && !selfish) {
             IdentifierTool.mousemoveTimeout = setTimeout(function () {
@@ -604,6 +722,10 @@ function interfaceWithMMWebGIS() {
     // Active styling is now handled reactively by SepToolButton in Toolbar.jsx
 
     function separateFromMMWebGIS() {
+        // A hover timer still pending would query and redraw after close.
+        clearTimeout(IdentifierTool.mousemoveTimeout)
+        clearTimeout(IdentifierTool.mousemoveTimeoutMap)
+        clearTimeout(IdentifierTool.mousemoveTimeoutGlobe)
         CursorInfo.hide()
         Map_.map.off('mousemove', IdentifierTool.idPixelMap)
         Map_.map.off('mouseout', IdentifierTool.clearCursor)
@@ -685,6 +807,14 @@ function parseStacUrl(url) {
 }
 
 function queryDataValue(url, lng, lat, numBands, layerUUID, callback) {
+    // Report exactly once on every route out; callers count outstanding reads.
+    let didRespond = false
+    const respond = (values) => {
+        if (didRespond) return
+        didRespond = true
+        if (typeof callback === 'function') callback(values)
+    }
+
     const processExpression = normalizeTitilerExpression
 
     numBands = numBands || 1
@@ -693,6 +823,7 @@ function queryDataValue(url, lng, lat, numBands, layerUUID, callback) {
         const parsed = parseStacUrl(url)
         if (!parsed) {
             console.error('Failed to parse STAC URL for Identifier query:', url)
+            respond(null)
             return
         }
 
@@ -718,8 +849,17 @@ function queryDataValue(url, lng, lat, numBands, layerUUID, callback) {
             if (bands) assetsParam += `|bidx=${bands}`
         }
 
+        // Search the same items the map tiles mosaic, so the first item with
+        // data here is the one drawn there. 100 is TiTiler's default.
+        const stac = window.mmgisglobal?.options?.stac || {}
+        let mosaicParams = `&items_limit=${stac.mosaicItemLimit ?? 100}`
+        if (stac.mosaicScanLimit != null)
+            mosaicParams += `&scan_limit=${stac.mosaicScanLimit}`
+        if (stac.mosaicTimeLimit != null)
+            mosaicParams += `&time_limit=${stac.mosaicTimeLimit}`
+
         fetch(
-            `${baseUrl}/collections/${collectionName}/point/${lng},${lat}?${assetsParam}&items_limit=10${timeParam}${expressionParam}`,
+            `${baseUrl}/collections/${collectionName}/point/${lng},${lat}?${assetsParam}${mosaicParams}${timeParam}${expressionParam}`,
             {
                 method: 'GET',
                 headers: {
@@ -734,22 +874,38 @@ function queryDataValue(url, lng, lat, numBands, layerUUID, callback) {
             })
             .then((json) => {
                 // titiler-pgstac>=3: { assets: [{ name: 'collection/item', values, band_names }] }
+                // Items arrive in the search order the map's mosaic uses
+                // (newest first), and the mosaic draws each pixel from the
+                // first item with data there. List the items with data here,
+                // that one first and marked, so the value shown matches the
+                // pixel and the ones under it can still be compared. Items
+                // with no data (most of a swath collection, at any point) are
+                // left out.
                 if (json && Array.isArray(json.assets)) {
+                    const hasData = (v) => v != null && !Number.isNaN(v)
+                    const withData = json.assets.filter((a) =>
+                        (a.values || []).some(hasData)
+                    )
                     const values = []
-                    json.assets.forEach((asset) => {
-                        const itemName = (asset.name || '').split('/').pop()
-                        asset.band_names.forEach((bandName, idx) => {
-                            values.push([
-                                `${itemName} - ${bandName}`,
-                                [asset.values[idx]],
-                                [bandName],
-                            ])
+                    withData
+                        .slice(0, STAC_POINT_MAX_ITEMS)
+                        .forEach((asset, i) => {
+                            const itemName = (asset.name || '').split('/').pop()
+                            const shown = i === 0 ? ' (shown)' : ''
+                            asset.band_names.forEach((bandName, idx) => {
+                                values.push([
+                                    `${itemName}${shown} - ${bandName}`,
+                                    [asset.values[idx]],
+                                    [bandName],
+                                ])
+                            })
                         })
-                    })
-                    if (typeof callback === 'function') callback(values)
-                }
+                    if (!values.length) values.push(['', [null], null]) // shown as a lone "no data"
+                    respond(values)
+                } else respond(null)
             })
             .catch((error) => {
+                respond(null)
                 console.error('Error querying STAC point:', error)
                 if (error.message && error.message.toLowerCase().includes('cors')) {
                     console.error(
@@ -812,15 +968,17 @@ function queryDataValue(url, lng, lat, numBands, layerUUID, callback) {
                 }
             })
             .then((json) => {
-                if (json.values) {
+                if (json?.values) {
                     const values = []
                     json.values.forEach((val, idx) => {
                         values.push([json.band_names[idx], [val]])
                     })
-                    if (typeof callback === 'function') callback(values)
-                }
+                    respond(values)
+                } else respond(null)
             })
-            .catch((err) => {})
+            .catch((err) => {
+                respond(null)
+            })
         return
     } else if (url.startsWith('/vsicurl/') || url.startsWith('Missions/')) {
         dataPath = url
@@ -845,17 +1003,26 @@ function queryDataValue(url, lng, lat, numBands, layerUUID, callback) {
             if (typeof data === 'string') {
                 data = data.replace(/none/gi, 'null')
                 if (data.length > 2) {
-                    data = JSON.parse(data)
-                    if (typeof callback === 'function') callback(data)
-                }
+                    try {
+                        respond(JSON.parse(data))
+                    } catch (e) {
+                        console.warn(
+                            'IdentifierTool: Could not parse band values.',
+                            e
+                        )
+                        respond(null)
+                    }
+                } else respond(null)
+                return
             }
-            if (typeof data === 'object') {
-                if (data.length > 0) {
-                    if (typeof callback === 'function') callback(data)
-                }
+            if (typeof data === 'object' && data != null && data.length > 0) {
+                respond(data)
+                return
             }
+            respond(null)
         },
         function () {
+            respond(null)
             console.warn('IdentifierTool: Failed to query bands.')
         }
     )

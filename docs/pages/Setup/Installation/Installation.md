@@ -62,6 +62,7 @@ This repo contains a `/docker-compose.sample.yml` file that defines a service fo
 - To run MMGIS in a container, you need to create a directory on the host machine and map this to a directory in the container.
   - On the host machine, create a `Missions` directory and copy the contents of `./Missions` to your directory.
   - Via the docker-compose.yml, map this directory to `/usr/src/app/Missions` in the container. For example, if the host directory is `./Missions`, the volume mapping would be `- ./Missions:/usr/src/app/Missions`
+- The MMGIS image runs as the unprivileged user `mmgis` with uid/gid `10001`, so the host `Missions` (and `ssl`) directories must be readable and writable by uid `10001`. To instead run as the existing host owner of your data, set `user: "<uid>:<gid>"` on the `mmgis` service using numeric ids (find them with `stat -c '%u:%g' ./Missions`). Names like `user: mmgis` are resolved against the container's `/etc/passwd`, not the host's. If that uid must also write inside the image (e.g. saving a mission back to its blueprint template, `SPICE_SCHEDULED_KERNEL_DOWNLOAD=true` without a bind-mounted `spice/kernels` writable by that uid, or file logs in `API/logs`), also add `group_add: ["0"]`. Stdout logging works either way.
 - Note, the `/docker-compose.sample.yml` includes optional STAC and TiTiler services. If any of them are unwanted, they can be removed from the docker-compose-yml and their respective `.env` variable `WITH_{service}` can be set to false.
 
 ### Running
@@ -73,6 +74,7 @@ Run: `docker-compose up -d`
 1. Setup the admin account:
    - In your browser, navigate to `http://localhost:8888/configure`
    - Sign up for an Administrator account (The Administrator account is always the first user in the database and you are only prompted to create an Administrator account if there are no other users)
+   - Enter the one-time setup code. While no SuperAdmin exists, the server prints it in its log (`docker logs <container>` for Docker) as `MMGIS has no SuperAdmin yet ... one-time setup code: XXXX-XXXX-XXXX-XXXX`. A restart prints a new code; set `SETUP_CODE` to choose it yourself.
 
 1. Now sign in with you Administrator credentials
 
@@ -185,6 +187,7 @@ See the [configuration documentation](https://nasa-ammos.github.io/MMGIS/configu
 1. Setup the admin account:
    - In your browser, navigate to `http://localhost:8888/configure`
    - Sign up for an Administrator account (The Administrator account is always the first user in the database and you are only prompted to create an Administrator account if there are no other users)
+   - Enter the one-time setup code. While no SuperAdmin exists, the server prints it in its log (`docker logs <container>` for Docker) as `MMGIS has no SuperAdmin yet ... one-time setup code: XXXX-XXXX-XXXX-XXXX`. A restart prints a new code; set `SETUP_CODE` to choose it yourself.
 
 1. Now sign in with you Administrator credentials
 
