@@ -17,9 +17,10 @@
  *     "v": <same>
  *   }
  *
- * Rendering: whenever the view settles, a coarse screen-space velocity field is
- * baked once (one inverse + two forward projections per node), so each frame
- * is only bilinear lookups. Direction is exact in any map CRS, because the grid
+ * Rendering: whenever the view settles, the screen-to-grid transform (smooth, so
+ * a coarse mesh of it is enough) is baked once. Each frame then reads u/v from
+ * the grid itself at every particle, so the data keeps its full resolution and
+ * its gaps at any zoom. Direction is exact in any map CRS, because the grid
  * vector is pushed through the projections rather than assumed screen-aligned.
  *
  * Options mirror the Velocity layer's `variables.streamlines`:
@@ -30,6 +31,7 @@
  */
 import L from 'leaflet'
 import proj4 from 'proj4'
+import { sampleUV } from './uvGridSample'
 
 export const PROJECTED_UV_FORMAT = 'frozon-uvgrid-1'
 
@@ -40,7 +42,7 @@ const KNOWN_PROJ = {
         '+proj=stere +lat_0=-90 +lat_ts=-71 +lon_0=0 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs',
 }
 
-const CELL = 12 // screen-field resolution, px
+const CELL = 12 // spacing of the baked screen-to-grid transform, px
 
 function decodeComponent(value, n) {
     if (Array.isArray(value)) return Int16Array.from(value)
@@ -58,7 +60,7 @@ function decodeComponent(value, n) {
     return out
 }
 
-/** Decoded grid with bilinear sampling in grid (projected) coordinates. */
+/** Decoded u/v grid, read with sampleUV(). */
 class UVGrid {
     constructor(json) {
         const n = json.nx * json.ny
@@ -83,39 +85,6 @@ class UVGrid {
                 this.v[i] = v[i] * scale
             }
         }
-    }
-
-    /** @returns {[number, number] | null} grid-axis [u, v], or null off-grid / no data. */
-    sample(x, y) {
-        const fx = (x - this.x0) / this.dx
-        const fy = (this.y0 - y) / this.dy
-        const i = Math.floor(fx)
-        const j = Math.floor(fy)
-        if (i < 0 || j < 0 || i >= this.nx - 1 || j >= this.ny - 1) return null
-        const tx = fx - i
-        const ty = fy - j
-        const k00 = j * this.nx + i
-        const k10 = k00 + 1
-        const k01 = k00 + this.nx
-        const k11 = k01 + 1
-        const u = this.u
-        const v = this.v
-        // Any no-data corner: treat as no data rather than smear across a coast.
-        if (
-            Number.isNaN(u[k00]) ||
-            Number.isNaN(u[k10]) ||
-            Number.isNaN(u[k01]) ||
-            Number.isNaN(u[k11])
-        )
-            return null
-        const w00 = (1 - tx) * (1 - ty)
-        const w10 = tx * (1 - ty)
-        const w01 = (1 - tx) * ty
-        const w11 = tx * ty
-        return [
-            u[k00] * w00 + u[k10] * w10 + u[k01] * w01 + u[k11] * w11,
-            v[k00] * w00 + v[k10] * w10 + v[k01] * w01 + v[k11] * w11,
-        ]
     }
 }
 
@@ -229,6 +198,8 @@ export const ProjectedVelocityLayer = L.Layer.extend({
         this._seed()
     },
 
+    // Mesh over the screen of: grid position (column, row), and how far one
+    // grid metre along +x and along +y moves on screen.
     _buildField() {
         const map = this._map
         const grid = this._grid
@@ -239,59 +210,44 @@ export const ProjectedVelocityLayer = L.Layer.extend({
         const proj = this._proj
         const cols = Math.ceil(this._w / CELL) + 1
         const rows = Math.ceil(this._h / CELL) + 1
-        const vx = new Float32Array(cols * rows)
-        const vy = new Float32Array(cols * rows)
-        const sp = new Float32Array(cols * rows)
-        const pixelSpeed = this.options.pixelSpeed
-        // Step along the vector, in grid metres, to read its screen direction.
+        const n = cols * rows
+        const f = { cols, rows }
+        for (const key of ['gx', 'gy', 'xx', 'xy', 'yx', 'yy'])
+            f[key] = new Float64Array(n).fill(NaN)
         const step = Math.min(grid.dx, grid.dy) * 0.25
+        // project(), not latLngToContainerPoint(): the latter rounds to whole
+        // pixels, and this step is often shorter than one.
+        const toScreen = (x, y) => {
+            const ll = proj.inverse([x, y])
+            return map.project([ll[1], ll[0]])
+        }
 
         for (let r = 0; r < rows; r++) {
             for (let c = 0; c < cols; c++) {
                 const k = r * cols + c
-                sp[k] = NaN
-                let ll
+                let x, y, p0, px, py
                 try {
-                    ll = map.containerPointToLatLng([c * CELL, r * CELL])
+                    const ll = map.containerPointToLatLng([c * CELL, r * CELL])
+                    ;[x, y] = proj.forward([ll.lng, ll.lat])
+                    if (!isFinite(x) || !isFinite(y)) continue
+                    p0 = toScreen(x, y)
+                    px = toScreen(x + step, y)
+                    py = toScreen(x, y + step)
                 } catch (e) {
                     continue
                 }
-                if (!isFinite(ll.lat) || !isFinite(ll.lng)) continue
-                const xy = proj.forward([ll.lng, ll.lat])
-                if (!isFinite(xy[0]) || !isFinite(xy[1])) continue
-                const uv = grid.sample(xy[0], xy[1])
-                if (!uv) continue
-                const speed = Math.hypot(uv[0], uv[1])
-                sp[k] = speed
-                if (speed === 0) {
-                    vx[k] = 0
-                    vy[k] = 0
-                    continue
-                }
-                const ux = uv[0] / speed
-                const uy = uv[1] / speed
-                const ahead = proj.inverse([
-                    xy[0] + ux * step,
-                    xy[1] + uy * step,
-                ])
-                const p0 = map.latLngToContainerPoint(ll)
-                const p1 = map.latLngToContainerPoint([ahead[1], ahead[0]])
-                let sx = p1.x - p0.x
-                let sy = p1.y - p0.y
-                const len = Math.hypot(sx, sy)
-                if (!(len > 0)) {
-                    vx[k] = 0
-                    vy[k] = 0
-                    continue
-                }
-                // Screen px per frame: speed (m/s) x pixelSpeed.
-                vx[k] = (sx / len) * speed * pixelSpeed
-                vy[k] = (sy / len) * speed * pixelSpeed
+                f.gx[k] = (x - grid.x0) / grid.dx
+                f.gy[k] = (grid.y0 - y) / grid.dy
+                f.xx[k] = (px.x - p0.x) / step
+                f.xy[k] = (px.y - p0.y) / step
+                f.yx[k] = (py.x - p0.x) / step
+                f.yy[k] = (py.y - p0.y) / step
             }
         }
-        this._field = { cols, rows, vx, vy, sp }
+        this._field = f
     },
 
+    // Velocity at a screen point: out.vx/vy in px per frame, out.sp in data units.
     _lookup(x, y, out) {
         const f = this._field
         if (!f) return false
@@ -300,29 +256,21 @@ export const ProjectedVelocityLayer = L.Layer.extend({
         const c = fx | 0
         const r = fy | 0
         if (c < 0 || r < 0 || c >= f.cols - 1 || r >= f.rows - 1) return false
-        const k00 = r * f.cols + c
-        const k10 = k00 + 1
-        const k01 = k00 + f.cols
-        const k11 = k01 + 1
-        if (
-            Number.isNaN(f.sp[k00]) ||
-            Number.isNaN(f.sp[k10]) ||
-            Number.isNaN(f.sp[k01]) ||
-            Number.isNaN(f.sp[k11])
-        )
-            return false
+        const k = r * f.cols + c
         const tx = fx - c
         const ty = fy - r
-        const w00 = (1 - tx) * (1 - ty)
-        const w10 = tx * (1 - ty)
-        const w01 = (1 - tx) * ty
-        const w11 = tx * ty
-        out.vx =
-            f.vx[k00] * w00 + f.vx[k10] * w10 + f.vx[k01] * w01 + f.vx[k11] * w11
-        out.vy =
-            f.vy[k00] * w00 + f.vy[k10] * w10 + f.vy[k01] * w01 + f.vy[k11] * w11
-        out.sp =
-            f.sp[k00] * w00 + f.sp[k10] * w10 + f.sp[k01] * w01 + f.sp[k11] * w11
+        const mix = (a) =>
+            (a[k] * (1 - tx) + a[k + 1] * tx) * (1 - ty) +
+            (a[k + f.cols] * (1 - tx) + a[k + f.cols + 1] * tx) * ty
+        // NaN (a corner that doesn't project) fails the range checks inside
+        if (!sampleUV(this._grid, mix(f.gx), mix(f.gy), out)) return false
+        out.sp = Math.hypot(out.u, out.v)
+        const sx = out.u * mix(f.xx) + out.v * mix(f.yx)
+        const sy = out.u * mix(f.xy) + out.v * mix(f.yy)
+        const len = Math.hypot(sx, sy)
+        const px = len > 0 ? (out.sp * this.options.pixelSpeed) / len : 0
+        out.vx = sx * px
+        out.vy = sy * px
         return true
     },
 
@@ -354,7 +302,7 @@ export const ProjectedVelocityLayer = L.Layer.extend({
 
     _start() {
         if (this._raf) return
-        const probe = { vx: 0, vy: 0, sp: 0 }
+        const probe = { u: 0, v: 0, vx: 0, vy: 0, sp: 0 }
         const minFrame = 1000 / (this.options.frameRate || 30)
         let last = 0
         const tick = (now) => {

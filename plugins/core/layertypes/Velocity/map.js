@@ -19,6 +19,7 @@ import { captureVector } from '@basics/Layers_/capture/LayerCapturer'
 import { data as colormapData } from '@external/js-colormaps/js-colormaps.js'
 import {
     PROJECTED_UV_FORMAT,
+    ProjectedVelocityLayer,
     projectedVelocityLayer,
 } from './ProjectedVelocityLayer'
 
@@ -197,7 +198,12 @@ function make(layerObj, ctx = {}) {
                     if (!fadeOnViewChange.has(layerObj.name)) {
                         fadeOnViewChange.add(layerObj.name)
                         MapRenderer.onViewChangeStart(mctx, () => {
-                            L_.layers.layer[layerObj.name]?.setOpacity(0)
+                            const current = L_.layers.layer[layerObj.name]
+                            // Redraws itself after a move; the subscription can
+                            // predate it, from a make without data.
+                            if (current instanceof ProjectedVelocityLayer)
+                                return
+                            current?.setOpacity(0)
                         })
                     }
                 } else if (layerObj.kind == 'particles') {
