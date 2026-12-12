@@ -17,6 +17,7 @@ const { apilimiter, computeLimiter } = require("../../../../../scripts/rateLimit
 const validateMissionsPath = require("../../../../../API/validateMissionsPath");
 const validateGdalDatasetPath = require("../../../../../API/validateGdalDatasetPath");
 const { parseTilesetTimeDir } = require("./timeTiles");
+const { lodTiles } = require("./lodTiles");
 
 const rootDir = `${__dirname}/../../../../..`;
 
@@ -236,6 +237,9 @@ router.get("/queryTilesetTimes", apilimiter, authorize("site.view"), function (r
   if (req.query.stacCollection != null) queryTilesetTimesStac(req, res);
   else queryTilesetTimesDir(req, res);
 });
+
+// Level-of-detail point tiles for `lodtiles:{name}` layers
+router.get("/lodTiles/:name/:z/:x/:y", authorize("site.view"), lodTiles);
 
 // API
 // TODO: move to API/Backend

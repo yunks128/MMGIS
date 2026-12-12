@@ -20,6 +20,31 @@ import {
 } from '@basics/InteractionRunner/InteractionRunner'
 import CursorInfo from '@basics/UserInterface_/components/CursorInfo/CursorInfo'
 import './lib/SimplifiedVectorGrid'
+import { lodTilesUrl } from './lib/lodTilesUrl'
+import { hasColorProp, rampStyle } from './lib/rampStyle'
+
+/** The tile url of a `lodtiles:{name}` layer, or null if it isn't one. */
+function getLodTilesUrl(layerObj) {
+    const [scheme, name] = (layerObj.url || '').split(':')
+    if (scheme.toLowerCase() !== 'lodtiles' || !name) return null
+    return lodTilesUrl(
+        name,
+        layerObj.time,
+        L_.configData.projection,
+        window.mmgisglobal.ROOT_PATH
+    )
+}
+
+/**
+ * lodtiles take the time window as request parameters, so the live layer is
+ * pointed at the new window, on or off. Other vector tiles just reload.
+ */
+function timeChange(layerObj, ctx) {
+    const url = getLodTilesUrl(layerObj)
+    const layer = L_.layers.layer[layerObj.name]
+    if (url == null || typeof layer?.setUrl !== 'function') return ctx.reload()
+    if (ctx.forceRequery || layer._url !== url) layer.setUrl(url)
+}
 
 function make(layerObj, ctx = {}) {
     const mctx = MapRenderer.context(ctx.mapContext)
@@ -36,6 +61,7 @@ function make(layerObj, ctx = {}) {
                 urlSplit[1]
             }` + '&type=mvt&x={x}&y={y}&z={z}'
     }
+    layerUrl = getLodTilesUrl(layerObj) || layerUrl
 
     var clearHighlight = function () {
         for (let l of Object.keys(L_.layers.data)) {
@@ -104,7 +130,13 @@ function make(layerObj, ctx = {}) {
 
     // Hide sublayers not explicitly listed in vtLayer styles.
     // Without this, L.vectorGrid renders all sublayers with default blue styling.
-    const vtLayerStyles = layerObj.style.vtLayer || {}
+    // A sublayer style with a `colorProp` colors each feature by that property.
+    const vtLayerStyles = {}
+    let hasRamp = false
+    for (const [name, s] of Object.entries(layerObj.style.vtLayer || {})) {
+        vtLayerStyles[name] = hasColorProp(s) ? rampStyle(s) : s
+        hasRamp = hasRamp || hasColorProp(s)
+    }
     const resolvedVtLayerStyles = new Proxy(vtLayerStyles, {
         get(target, prop) {
             if (prop in target) return target[prop]
@@ -123,7 +155,14 @@ function make(layerObj, ctx = {}) {
 
     var vectorTileOptions = {
         layerName: layerObj.name,
-        rendererFactory: L.svg.tile,
+        rendererFactory: hasRamp
+            ? (...args) => {
+                  // Let circles near a tile's edge draw past it instead of being cut
+                  const tile = L.svg.tile(...args)
+                  tile.getContainer().style.overflow = 'visible'
+                  return tile
+              }
+            : L.svg.tile,
         vectorTileLayerStyles: resolvedVtLayerStyles,
         interactive: true,
         minZoom: layerObj.minZoom,
@@ -247,4 +286,5 @@ function make(layerObj, ctx = {}) {
 
 export default {
     make,
+    timeChange,
 }
