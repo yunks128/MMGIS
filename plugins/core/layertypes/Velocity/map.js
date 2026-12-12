@@ -17,6 +17,10 @@ import MapRenderer from '@basics/Map_/MapRenderer'
 import Description from '@basics/UserInterface_/components/Description/Description'
 import { captureVector } from '@basics/Layers_/capture/LayerCapturer'
 import { data as colormapData } from '@external/js-colormaps/js-colormaps.js'
+import {
+    PROJECTED_UV_FORMAT,
+    projectedVelocityLayer,
+} from './ProjectedVelocityLayer'
 
 // Layers whose fade-out subscription is already installed. `make` runs on every
 // re-show (see `setVisibility`), while the subscription is per layer for the life
@@ -113,6 +117,35 @@ function make(layerObj, ctx = {}) {
                                 colorScale = defaultColors
                             }
                         }
+                    }
+                    const sl = layerObj.variables?.streamlines || {}
+                    // Projected u/v grids (e.g. EPSG:3413 polar products) are
+                    // not GRIB-style lat/lon JSON, so leaflet-velocity cannot
+                    // read them; they get their own particle renderer.
+                    if (data?.format === PROJECTED_UV_FORMAT) {
+                        const projLayer = projectedVelocityLayer({
+                            data,
+                            projString:
+                                L_.configData?.projection?.epsg === data.crs
+                                    ? L_.configData.projection.proj
+                                    : null,
+                            colorScale: colorScale || defaultColors,
+                            minVelocity: sl.minVelocity ?? 0,
+                            maxVelocity: sl.maxVelocity ?? 15,
+                            pixelSpeed: sl.pixelSpeed ?? 0.12,
+                            particleAge: sl.particleAge ?? 90,
+                            particleMultiplier: sl.particleMultiplier ?? 1 / 300,
+                            lineWidth: sl.lineWidth ?? 1,
+                            fade: sl.fade ?? 0.94,
+                            frameRate: sl.frameRate ?? 30,
+                        })
+                        L_.layers.layer[layerObj.name] = projLayer
+                        L_._layersLoaded[
+                            L_._layersOrdered.indexOf(layerObj.name)
+                        ] = true
+                        L_.Map_.allLayersLoaded()
+                        resolve()
+                        return
                     }
                     let velocityLayer = L.velocityLayer({
                         displayValues:
