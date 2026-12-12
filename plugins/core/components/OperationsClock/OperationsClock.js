@@ -1189,7 +1189,47 @@ const OperationsClock = {
      */
     onTimeChange: function (timeData) {
         // Update tooltips when time changes from other sources
+        this.syncToCurrentTime()
         this.updateTooltips()
+    },
+
+    /**
+     * Point the bar at the day the app is showing when something else (the
+     * assistant, the API, the timeline) changed the time. Display only: never
+     * sets the time itself. Ranges that aren't a single day are left alone.
+     */
+    syncToCurrentTime: function () {
+        const timeUI = TimeControl.timeUI
+        const startMs = Date.parse(TimeControl.startTime)
+        const endMs = Date.parse(TimeControl.endTime)
+        if (!timeUI?.addOffset || isNaN(startMs) || isNaN(endMs)) return
+
+        const start = new Date(timeUI.addOffset(startMs))
+        const end = new Date(timeUI.addOffset(endMs))
+        const sameDay = (a, b) => a.toDateString() === b.toDateString()
+
+        const shows = (offset) => {
+            const range = this.getOffsetRange(offset)
+            return sameDay(range.start, start) && sameDay(range.end, end)
+        }
+        if (shows(this.state.activeOffset)) return
+
+        let match = null
+        for (
+            let i = -this.config.pastInterval;
+            i <= this.config.futureInterval;
+            i++
+        )
+            if (shows(i)) match = i
+
+        if (match == null) {
+            if (!sameDay(start, end)) return
+            this.state.selectedToday = end
+            match = 0
+        }
+        this.state.activeOffset = match
+        this.setActiveButtonOffset(match)
+        this.updateDateDisplay()
     },
 
     /**
