@@ -446,8 +446,10 @@ var mmgisAPI_ = {
                 // If on is not defined, switch the visibility state of the layer
                 await L_.toggleLayer(L_.layers.data[layerName])
             } else {
-                let state = !on
-                await L_.toggleLayerHelper(L_.layers.data[layerName], state)
+                // Go through the full toggle so the legend, Layers panel and
+                // other subscribers hear about it.
+                if ((L_.layers.on[layerName] === true) !== (on === true))
+                    await L_.toggleLayer(L_.layers.data[layerName])
             }
 
             if (ToolController_.activeToolName === 'LayersTool') {
