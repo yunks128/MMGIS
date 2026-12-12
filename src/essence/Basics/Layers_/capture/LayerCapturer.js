@@ -131,18 +131,77 @@ const _resolveDynamicView = (e) => {
     }
 
     const map = L_.Map_.map
-    const bounds = map.getBounds()
+    const b = _viewportLatLngBounds(map)
     const center = map.getCenter()
     return {
         source: 'map',
         zoom: map.getZoom(),
         tilt: 0,
-        minx: bounds._southWest.lng,
-        miny: bounds._southWest.lat,
-        maxx: bounds._northEast.lng,
-        maxy: bounds._northEast.lat,
+        ...b,
         center: { lng: center.lng, lat: center.lat },
     }
+}
+
+// Lat/lng extent of what is on screen. map.getBounds() unprojects only the two
+// corner pixels, which is right for Web Mercator but not for polar projections
+// (e.g. EPSG:3413): there both corners can land at nearly the same latitude, so
+// the "bounds" collapse to a thin band and dynamic-extent queries miss almost
+// everything in view. Sample the viewport edges instead, and widen to every
+// longitude when a pole is on screen.
+const _viewportLatLngBounds = (map) => {
+    const size = map.getSize()
+    const N = 8
+    let minx = Infinity,
+        miny = Infinity,
+        maxx = -Infinity,
+        maxy = -Infinity
+    for (let i = 0; i <= N; i++) {
+        const fx = (size.x * i) / N
+        const fy = (size.y * i) / N
+        for (const [x, y] of [
+            [fx, 0],
+            [fx, size.y],
+            [0, fy],
+            [size.x, fy],
+        ]) {
+            const ll = map.containerPointToLatLng([x, y])
+            if (!isFinite(ll.lat) || !isFinite(ll.lng)) continue
+            minx = Math.min(minx, ll.lng)
+            maxx = Math.max(maxx, ll.lng)
+            miny = Math.min(miny, ll.lat)
+            maxy = Math.max(maxy, ll.lat)
+        }
+    }
+    const onScreen = (lat) => {
+        try {
+            const p = map.latLngToContainerPoint([lat, 0])
+            return p.x >= 0 && p.y >= 0 && p.x <= size.x && p.y <= size.y
+        } catch (e) {
+            return false
+        }
+    }
+    const crsCode = map.options?.crs?.code
+    const isMercator = crsCode == null || crsCode === 'EPSG:3857'
+    if (!isMercator && onScreen(90)) {
+        maxy = 90
+        minx = -180
+        maxx = 180
+    }
+    if (!isMercator && onScreen(-90)) {
+        miny = -90
+        minx = -180
+        maxx = 180
+    }
+    if (!isFinite(minx)) {
+        const bounds = map.getBounds()
+        return {
+            minx: bounds._southWest.lng,
+            miny: bounds._southWest.lat,
+            maxx: bounds._northEast.lng,
+            maxy: bounds._northEast.lat,
+        }
+    }
+    return { minx, miny, maxx, maxy }
 }
 
 // Swap a dynamic-extent layer's features for freshly acquired ones.
@@ -414,14 +473,20 @@ export const captureVector = (layerObj, options, cb, dynamicCb) => {
             ? utcFormat('%Y-%m-%dT%H:%M:%SZ')
             : utcFormat(layerObj.time.format)
 
-    const startTime =
-        layerObj.time == null || layerObj.time.start == ''
-            ? layerTimeFormat(Date.parse(TimeControl.getStartTime()))
-            : layerObj.time.start
-    const endTime =
-        layerObj.time == null || layerObj.time.end == ''
-            ? layerTimeFormat(Date.parse(TimeControl.getEndTime()))
-            : layerObj.time.end
+    // TimeControl.updateLayersTime stores ISO strings in time.start/end, so a
+    // layer's own time.format (e.g. '%Y/%m/%d/name_%Y%m%d.json') must still be
+    // applied to them; values that do not parse as dates are used as-is.
+    const formatLayerTime = (value, fallback) => {
+        if (layerObj.time == null || value == null || value == '')
+            return layerTimeFormat(Date.parse(fallback))
+        const ms = Date.parse(value)
+        return isNaN(ms) ? value : layerTimeFormat(ms)
+    }
+    const startTime = formatLayerTime(
+        layerObj.time?.start,
+        TimeControl.getStartTime()
+    )
+    const endTime = formatLayerTime(layerObj.time?.end, TimeControl.getEndTime())
 
     // Always run time-placeholder replacement when the layer has time
     // enabled. The replacement is idempotent on an already-resolved URL
@@ -1159,3 +1224,5 @@ export const acquireLayer = (layerName) =>
     })
 
 export { isKmlUrl, fetchKmlAsGeoJSON }
+// Polar-safe viewport extent, for anything that needs "the current view" in lat/lng.
+export { _viewportLatLngBounds as viewportLatLngBounds }
