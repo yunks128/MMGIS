@@ -383,6 +383,13 @@
                 "description": "A custom GDAL color table sent to TiTiler's 'colormap' parameter, mapping raw pixel values to colors. Provide JSON as either a discrete value-to-RGBA map (e.g. {\"0\":[0,0,0,255],\"255\":[255,255,255,255]}) or a list of interval-to-RGBA entries (e.g. [[[0,100],[0,0,0,255]],[[100,200],[255,255,255,255]]]). When set, this supersedes the named Colormap of the Single Data Band COG Transformation, no rescaling is applied, and a discrete legend is generated automatically.",
                 "type": "textnotrim",
                 "width": 12
+              },
+              {
+                "field": "cogColormapLabels",
+                "name": "Class Labels",
+                "description": "Optional names for the values of a discrete color table, as JSON (e.g. {\"1\":\"Open water\",\"2\":\"First-year ice\"}). Shown in place of the numbers in the legend and the Identifier.",
+                "type": "textnotrim",
+                "width": 12
               }
             ]
           }

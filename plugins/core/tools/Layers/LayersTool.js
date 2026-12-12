@@ -6,6 +6,7 @@ import Map_ from '@basics/Map_/Map_'
 import LayerTypeRegistry from '@basics/Layers_/registry/LayerTypeRegistry'
 import LayerAttachmentRegistry from '@basics/Layers_/registry/LayerAttachmentRegistry'
 import { deriveLegend } from '@basics/Layers_/legend/LayerLegend'
+import { colorTableLabel } from '@basics/Layers_/legend/colorTableLabels'
 import {
     COLOR_ATTRIBUTES,
     DEFAULT_ATTRIBUTE,
@@ -435,7 +436,8 @@ var LayersTool = {
         // doesn't apply when a custom color table is set)
         const colortableLegend = LayersTool.cogColormapJsonToLegend(
             layer.cogColormapJson,
-            units
+            units,
+            layer.cogColormapLabels
         )
         if (colortableLegend != null) {
             L_.layers.data[layer.name]._legend = colortableLegend
@@ -623,7 +625,7 @@ var LayersTool = {
     // param), for use as a layer's `_legend`. Fully-transparent entries
     // (e.g. nodata/fill values) are skipped. Returns null if there's no
     // usable color table.
-    cogColormapJsonToLegend: function (cogColormapJson, units) {
+    cogColormapJsonToLegend: function (cogColormapJson, units, labels) {
         if (cogColormapJson == null) return null
         let table = cogColormapJson
         if (typeof table === 'string') {
@@ -652,7 +654,10 @@ var LayersTool = {
                 .sort((a, b) => parseFloat(a) - parseFloat(b))
                 .map((k) => ({
                     color: table[k],
-                    value: `${k}${units || ''}`,
+                    value:
+                        colorTableLabel(labels, k) ?? `${k}${units || ''}`,
+                    // The raw class, so a hovered value still finds its row
+                    propertyValue: k,
                 }))
         }
 
@@ -667,6 +672,7 @@ var LayersTool = {
                     strokecolor: null,
                     shape: 'square',
                     value: e.value,
+                    propertyValue: e.propertyValue,
                 }
             })
         return legendConf.length > 0 ? legendConf : null

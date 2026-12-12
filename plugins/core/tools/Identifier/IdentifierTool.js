@@ -4,6 +4,7 @@ import $ from 'jquery'
 import { utcFormat } from 'd3-time-format'
 import F_ from '@basics/Formulae_/Formulae_'
 import L_ from '@basics/Layers_/Layers_'
+import { colorTableLabel } from '@basics/Layers_/legend/colorTableLabels'
 import Map_ from '@basics/Map_/Map_'
 import Globe_ from '@basics/Globe_/Globe_'
 import ToolController_ from '@basics/ToolController_/ToolController_'
@@ -477,7 +478,13 @@ var IdentifierTool = {
                                             let valueParsed =
                                                 raw == null || Number.isNaN(raw)
                                                     ? 'no data'
-                                                    : parseValue(
+                                                    : colorTableLabel(
+                                                          L_.layers.data[
+                                                              layerUUID
+                                                          ]?.cogColormapLabels,
+                                                          raw
+                                                      ) ??
+                                                      parseValue(
                                                           value[v][1],
                                                           d2.sigfigs,
                                                           d2.scalefactor
@@ -542,6 +549,20 @@ var IdentifierTool = {
                                                     IdentifierTool.legendMatches[
                                                         layerUUID
                                                     ] = numeric
+                                                    // Legend rows match on their
+                                                    // text, which is the name
+                                                    // when the class has one.
+                                                    const label =
+                                                        colorTableLabel(
+                                                            L_.layers.data[
+                                                                layerUUID
+                                                            ]?.cogColormapLabels,
+                                                            raw
+                                                        )
+                                                    if (label != null)
+                                                        IdentifierTool.legendLabelMatches[
+                                                            layerUUID
+                                                        ] = label
                                                 }
                                             }
                                         }
