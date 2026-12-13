@@ -1,0 +1,1703 @@
+{
+  "msv": {
+    "site": "",
+    "view": [
+      90,
+      "0",
+      2
+    ],
+    "radius": {
+      "major": 6378137,
+      "minor": 6378137
+    },
+    "mission": "frozon_ops",
+    "mapscale": "",
+    "masterdb": false,
+    "missionFolderName": "frozon"
+  },
+  "look": {
+    "help": true,
+    "swap": true,
+    "topbar": true,
+    "helpurl": "",
+    "logourl": "",
+    "toolbar": true,
+    "copylink": true,
+    "mapcolor": "",
+    "pagename": "MMGIS",
+    "scalebar": true,
+    "bodycolor": "",
+    "graticule": false,
+    "fullscreen": true,
+    "minimalist": false,
+    "screenshot": true,
+    "coordinates": true,
+    "topbarcolor": "",
+    "zoomcontrol": true,
+    "toolbarcolor": "",
+    "miscellaneous": true
+  },
+  "time": {
+    "format": "%Y-%m-%dT%H:%M:%SZ",
+    "enabled": true,
+    "visible": false,
+    "initialend": "2026-12-05T23:59:59Z",
+    "initialstart": "2026-12-05T12:00:00Z",
+    "initiallyOpen": false,
+    "initialwindowend": "2026-12-12T00:00:00Z",
+    "startInPointMode": false,
+    "expandedByDefault": false,
+    "initialwindowstart": "2026-11-21T00:00:00Z"
+  },
+  "tools": [
+    {
+      "js": "LayersTool",
+      "icon": "layers",
+      "name": "Layers"
+    },
+    {
+      "js": "LegendTool",
+      "on": true,
+      "icon": "format-list-bulleted-type",
+      "name": "Legend",
+      "variables": {
+        "justification": "left",
+        "displayOnStart": false,
+        "showHeadersInLegend": false
+      },
+      "separatedTool": true
+    },
+    {
+      "js": "InfoTool",
+      "icon": "information-variant",
+      "name": "Info"
+    },
+    {
+      "js": "DrawTool",
+      "on": true,
+      "icon": "pencil",
+      "name": "Draw",
+      "variables": {
+        "scienceIntent": true,
+        "mttttWithCreds": false,
+        "defaultOnFilter": false,
+        "hoverLengthOnLines": false,
+        "defaultDrawClipping": "over",
+        "defaultPublicFilter": false,
+        "leadsCanEditFileInfo": false,
+        "defaultYoursOnlyFilter": true
+      }
+    },
+    {
+      "js": "IdentifierTool",
+      "on": true,
+      "icon": "map-marker",
+      "name": "Identifier",
+      "variables": {
+        "justification": "left"
+      },
+      "separatedTool": true
+    },
+    {
+      "js": "AnalysisTool",
+      "on": true,
+      "icon": "chart-line",
+      "name": "Analysis",
+      "variables": {
+        "apiBaseUrl": "https://ammos.nasa.gov/frozon/frozon_api"
+      }
+    },
+    {
+      "js": "AgentChatTool",
+      "on": true,
+      "icon": "robot-outline",
+      "name": "AgentChat",
+      "variables": {
+        "justification": "right",
+        "demoQueries": [
+          "What sea ice data do you have?",
+          "Go to December 5, 2026",
+          "Zoom to the whole Arctic",
+          "Turn off GIBS MODIS True Color and show the OSI SAF ice Type layer",
+          "What is the difference between first-year and multiyear ice?",
+          "Turn off Type and turn on Concentration",
+          "Show statistics for Concentration",
+          "Highlight areas where Concentration is below 50%",
+          "Clear the highlight",
+          "Show the difference in Concentration between December 3 and December 10, 2026",
+          "Clear the difference map",
+          "Turn off Concentration and turn on Ice Drift (animated)",
+          "Zoom to north of Greenland",
+          "Go to December 8, 2026",
+          "Turn off Ice Drift (animated) and turn on Shear Daily 2.5 km",
+          "What does shear tell me about the ice?",
+          "Turn off Shear Daily 2.5 km. Turn on Air Temperature and ECMWF 10m Wind (animated)",
+          "Zoom to the whole Arctic",
+          "Where is it colder than -30 degrees?",
+          "Clear the highlight",
+          "What is the average air temperature in the Beaufort Sea?",
+          "Turn off Air Temperature and ECMWF 10m Wind (animated). Turn on SWOT Freeboard Daily 100 m and ICESat-2 Freeboard Daily (points)",
+          "Zoom to north of Greenland",
+          "How do SWOT and ICESat-2 measure freeboard differently?",
+          "Turn off SWOT Freeboard Daily 100 m and ICESat-2 Freeboard Daily (points). Turn on Sentinel-1 HH Sigma0 Daily 40 m",
+          "Turn off Sentinel-1 HH Sigma0 Daily 40 m and turn on frozon-sfno-sic-forecast",
+          "Zoom to the whole Arctic"
+        ]
+      },
+      "separatedTool": true
+    },
+    {
+      "js": "AnimationTool",
+      "on": true,
+      "icon": "video",
+      "name": "Animation",
+      "variables": {
+        "animationGIF": true,
+        "animationMP4": true,
+        "animationPNG": true
+      }
+    },
+    {
+      "js": "GranuleOverlapTool",
+      "on": true,
+      "icon": "vector-intersection",
+      "name": "GranuleOverlap"
+    }
+  ],
+  "layers": [
+    {
+      "name": "DEMO",
+      "type": "header",
+      "uuid": "fa7dd399-ed65-497e-808a-ba52961e97f3",
+      "expanded": false,
+      "sublayers": [
+        {
+          "url": "frozon-sfno-sic-forecast",
+          "name": "frozon-sfno-sic-forecast",
+          "time": {
+            "type": "requery",
+            "enabled": true,
+            "compositeTile": false,
+            "refreshIntervalEnabled": false
+          },
+          "type": "tile",
+          "uuid": "1ea2a6e5-98c0-44ad-8f66-69da8e7f7c37",
+          "style": {
+            "blend": "none",
+            "contrast": 1,
+            "brightness": 1,
+            "saturation": 1
+          },
+          "cogMax": 100,
+          "cogMin": 0,
+          "maxZoom": 22,
+          "minZoom": 0,
+          "cogBands": [
+            "1"
+          ],
+          "cogUnits": "%",
+          "demparser": "rgba",
+          "variables": {
+            "legendOrientation": "vertical"
+          },
+          "controlled": false,
+          "sourceType": "stac-collection",
+          "tileformat": "wmts",
+          "visibility": false,
+          "cogColormap": "cmrmap",
+          "cogTransform": true,
+          "cogBandsQuery": [
+            "1"
+          ],
+          "cogExpression": "(asset_b1*100)",
+          "cogResampling": "nearest",
+          "maxNativeZoom": 22,
+          "tileMatrixSet": "EarthSeaIceNorthPolarGIBSOgraphic",
+          "initialOpacity": 1,
+          "throughTileServer": true,
+          "cogExpressionEditable": false
+        },
+        {
+          "url": "frozon-is2-freeboard-daily",
+          "name": "Icesat freeboard daily",
+          "time": {
+            "type": "requery",
+            "format": "%Y-%m-%dT%H:%M:%SZ",
+            "enabled": true,
+            "compositeTile": false,
+            "refreshIntervalEnabled": false
+          },
+          "type": "tile",
+          "uuid": "e3a4c8bd-f79c-49f9-a8b0-e57b36558cb1",
+          "style": {
+            "blend": "none",
+            "contrast": 1,
+            "brightness": 1,
+            "saturation": 1
+          },
+          "cogMax": 0.8,
+          "cogMin": 0,
+          "maxZoom": 25,
+          "minZoom": 0,
+          "cogBands": [
+            "1"
+          ],
+          "cogUnits": "m",
+          "demparser": "rgba",
+          "variables": {
+            "legendOrientation": "vertical"
+          },
+          "controlled": false,
+          "sourceType": "stac-collection",
+          "tileformat": "wms",
+          "visibility": false,
+          "cogColormap": "viridis",
+          "cogTransform": true,
+          "cogBandsQuery": [
+            "1"
+          ],
+          "cogResampling": "nearest",
+          "maxNativeZoom": 12,
+          "tileMatrixSet": "EarthSeaIceNorthPolarGIBSOgraphic",
+          "initialOpacity": 1,
+          "throughTileServer": true,
+          "cogExpressionEditable": false
+        },
+        {
+          "url": "lodtiles:is2freeboard",
+          "name": "ICESat-2 Freeboard Daily (points)",
+          "time": {
+            "type": "requery",
+            "format": "%Y-%m-%dT%H:%M:%SZ",
+            "enabled": true
+          },
+          "type": "vectortile",
+          "uuid": "2936537f-64c4-47ce-ae7d-053c598afe7f",
+          "style": {
+            "vtId": "id",
+            "vtLayer": {
+              "is2freeboard": {
+                "fill": true,
+                "radius": 2.5,
+                "stroke": false,
+                "colorMax": 0.8,
+                "colorMin": 0,
+                "colorProp": "freeboard_m",
+                "colorRamp": "viridis",
+                "fillOpacity": 1
+              }
+            },
+            "className": "icesat-2freeboarddaily(points)"
+          },
+          "maxZoom": 25,
+          "minZoom": 0,
+          "variables": {},
+          "visibility": false,
+          "maxNativeZoom": 16,
+          "initialOpacity": 1
+        },
+        {
+          "url": "frozon-swot-freeboard-gapfill",
+          "name": "SWOT Freeboard Gap-Filled Daily 5 km",
+          "time": {
+            "type": "requery",
+            "format": "%Y-%m-%dT%H:%M:%SZ",
+            "enabled": true,
+            "compositeTile": false,
+            "refreshIntervalEnabled": false
+          },
+          "type": "tile",
+          "uuid": "f108c2e6-f35d-454d-bc85-c1dfa7c26329",
+          "style": {
+            "blend": "none",
+            "contrast": 1,
+            "brightness": 1,
+            "saturation": 1
+          },
+          "cogMax": 20,
+          "cogMin": 0,
+          "legend": "",
+          "maxZoom": 25,
+          "minZoom": 0,
+          "cogBands": [
+            "1"
+          ],
+          "cogUnits": "cm",
+          "demparser": "rgba",
+          "sublayers": [],
+          "variables": {
+            "legendOrientation": "vertical"
+          },
+          "controlled": false,
+          "sourceType": "stac-collection",
+          "tileformat": "wmts",
+          "visibility": false,
+          "cogColormap": "viridis",
+          "cogTransform": true,
+          "cogBandsQuery": [
+            "1"
+          ],
+          "cogExpression": "(asset_b1*100)",
+          "cogResampling": "nearest",
+          "maxNativeZoom": 14,
+          "tileMatrixSet": "EarthSeaIceNorthPolarGIBSOgraphic",
+          "initialOpacity": 1,
+          "throughTileServer": true,
+          "cogExpressionEditable": false
+        },
+        {
+          "url": "frozon-swot-freeboard-daily",
+          "name": "SWOT Freeboard Daily 100 m",
+          "time": {
+            "type": "requery",
+            "format": "%Y-%m-%dT%H:%M:%SZ",
+            "enabled": true,
+            "compositeTile": false,
+            "refreshIntervalEnabled": false
+          },
+          "type": "tile",
+          "uuid": "f9010824-5e02-40b3-a36f-33b3bebb32ec",
+          "style": {
+            "blend": "none",
+            "contrast": 1,
+            "brightness": 1,
+            "saturation": 1
+          },
+          "cogMax": 0.5,
+          "cogMin": 0,
+          "maxZoom": 25,
+          "minZoom": 0,
+          "cogBands": [
+            "1"
+          ],
+          "cogUnits": "m",
+          "demparser": "rgba",
+          "variables": {
+            "legendOrientation": "vertical"
+          },
+          "controlled": false,
+          "sourceType": "stac-collection",
+          "tileformat": "wms",
+          "visibility": false,
+          "cogColormap": "viridis",
+          "cogTransform": true,
+          "cogBandsQuery": [
+            "1"
+          ],
+          "cogResampling": "nearest",
+          "maxNativeZoom": 12,
+          "tileMatrixSet": "EarthSeaIceNorthPolarGIBSOgraphic",
+          "initialOpacity": 1,
+          "throughTileServer": true,
+          "cogExpressionEditable": false
+        },
+        {
+          "url": "frozon-swot-leadssha-daily",
+          "name": "SWOT Lead SSHA Daily 100 m",
+          "time": {
+            "type": "requery",
+            "format": "%Y-%m-%dT%H:%M:%SZ",
+            "enabled": true,
+            "compositeTile": false,
+            "refreshIntervalEnabled": false
+          },
+          "type": "tile",
+          "uuid": "7f3afd1d-224b-4734-95d2-397a0015dcfc",
+          "style": {
+            "blend": "none",
+            "contrast": 1,
+            "brightness": 1,
+            "saturation": 1
+          },
+          "cogMax": 0.3,
+          "cogMin": -0.3,
+          "maxZoom": 25,
+          "minZoom": 0,
+          "cogBands": [
+            "1"
+          ],
+          "cogUnits": "m",
+          "demparser": "rgba",
+          "variables": {
+            "legendOrientation": "vertical"
+          },
+          "controlled": false,
+          "sourceType": "stac-collection",
+          "tileformat": "wms",
+          "visibility": false,
+          "cogColormap": "rdbu_r",
+          "cogTransform": true,
+          "cogBandsQuery": [
+            "1"
+          ],
+          "cogResampling": "nearest",
+          "maxNativeZoom": 12,
+          "tileMatrixSet": "EarthSeaIceNorthPolarGIBSOgraphic",
+          "initialOpacity": 1,
+          "throughTileServer": true,
+          "cogExpressionEditable": false
+        },
+        {
+          "url": "frozon-swot-sig0norm-daily",
+          "name": "SWOT Sig0 (normalized) Daily 100 m",
+          "time": {
+            "type": "requery",
+            "format": "%Y-%m-%dT%H:%M:%SZ",
+            "enabled": true,
+            "compositeTile": false,
+            "refreshIntervalEnabled": false
+          },
+          "type": "tile",
+          "uuid": "73d77da9-11f0-497a-aaec-e52bfdb15c35",
+          "style": {
+            "blend": "none",
+            "contrast": 1,
+            "brightness": 1,
+            "saturation": 1
+          },
+          "cogMax": 15,
+          "cogMin": 0,
+          "maxZoom": 25,
+          "minZoom": 0,
+          "cogBands": [
+            "1"
+          ],
+          "cogUnits": "",
+          "demparser": "rgba",
+          "variables": {
+            "legendOrientation": "vertical"
+          },
+          "controlled": false,
+          "sourceType": "stac-collection",
+          "tileformat": "wms",
+          "visibility": false,
+          "cogColormap": "gray",
+          "cogTransform": true,
+          "cogBandsQuery": [
+            "1"
+          ],
+          "cogResampling": "nearest",
+          "maxNativeZoom": 12,
+          "tileMatrixSet": "EarthSeaIceNorthPolarGIBSOgraphic",
+          "initialOpacity": 1,
+          "throughTileServer": true,
+          "cogExpressionEditable": false
+        },
+        {
+          "url": "frozon-swot-ssha-daily",
+          "name": "SWOT SSHA Daily 100 m",
+          "time": {
+            "type": "requery",
+            "format": "%Y-%m-%dT%H:%M:%SZ",
+            "enabled": true,
+            "compositeTile": false,
+            "refreshIntervalEnabled": false
+          },
+          "type": "tile",
+          "uuid": "bb04ed12-6cb1-4cdc-a1ef-c2cdfbf4e5b5",
+          "style": {
+            "blend": "none",
+            "contrast": 1,
+            "brightness": 1,
+            "saturation": 1
+          },
+          "cogMax": 0.4,
+          "cogMin": -0.4,
+          "maxZoom": 25,
+          "minZoom": 0,
+          "cogBands": [
+            "1"
+          ],
+          "cogUnits": "m",
+          "demparser": "rgba",
+          "variables": {
+            "legendOrientation": "vertical"
+          },
+          "controlled": false,
+          "sourceType": "stac-collection",
+          "tileformat": "wms",
+          "visibility": false,
+          "cogColormap": "rdbu_r",
+          "cogTransform": true,
+          "cogBandsQuery": [
+            "1"
+          ],
+          "cogResampling": "nearest",
+          "maxNativeZoom": 12,
+          "tileMatrixSet": "EarthSeaIceNorthPolarGIBSOgraphic",
+          "initialOpacity": 1,
+          "throughTileServer": true,
+          "cogExpressionEditable": false
+        }
+      ]
+    },
+    {
+      "name": "Sentinel-1 Sea Ice Motion",
+      "type": "header",
+      "uuid": "264fcc0a-9eab-4e9e-be37-135b2d167222",
+      "sublayers": [
+        {
+          "name": "Ice Motion Vectors Daily (15 km)",
+          "type": "vector",
+          "kind": "none",
+          "visibility": false,
+          "sourceType": "geodatasets",
+          "url": "geodatasets:frozons1motion",
+          "minZoom": 0,
+          "maxZoom": 25,
+          "layer3dType": "clamped",
+          "initialOpacity": 1,
+          "controlled": false,
+          "style": {
+            "color": "#00E5FF",
+            "opacity": 1,
+            "fillColor": "#00E5FF",
+            "fillOpacity": 0.9,
+            "weight": 2,
+            "radius": 5,
+            "shapeIcon": "arrow-up-bold",
+            "animation": "none",
+            "className": "icemotionvectorsdaily(15km)"
+          },
+          "shape": "none",
+          "time": {
+            "enabled": true,
+            "type": "requery",
+            "format": "%Y-%m-%dT%H:%M:%SZ",
+            "refreshIntervalEnabled": false
+          },
+          "variables": {
+            "legendOrientation": "vertical",
+            "dynamicExtent": false,
+            "noDuplicates": false,
+            "getFeaturePropertiesOnClick": false,
+            "style": {
+              "nointeraction": false
+            },
+            "markerAttachments": {
+              "bearing": {
+                "enabled": true,
+                "angleProp": "dir_to",
+                "angleUnit": "deg",
+                "color": "#00E5FF",
+                "useCustomShape": true
+              }
+            },
+            "hideMainFeature": false
+          },
+          "uuid": "5ac0e795-4514-4993-918e-6b5489f6bf61"
+        },
+        {
+          "url": "Layers/frozon-s1-motion-particles-daily/{time}",
+          "kind": "streamlines",
+          "name": "Ice Drift (animated)",
+          "time": {
+            "type": "requery",
+            "format": "%Y/%m/%d/frozon-s1-motion-particles-daily_%Y%m%d.json",
+            "enabled": true,
+            "endProp": "",
+            "startProp": "",
+            "refreshIntervalEnabled": false
+          },
+          "type": "velocity",
+          "uuid": "89df2526-8595-42af-ba54-0b0692217adb",
+          "variables": {
+            "streamlines": {
+              "fade": 0.94,
+              "frameRate": 30,
+              "lineWidth": 1.2,
+              "colorScale": "RdYlBu_r",
+              "pixelSpeed": 0.12,
+              "maxVelocity": 20,
+              "minVelocity": 0,
+              "particleAge": 90,
+              "particleMultiplier": 0.01
+            }
+          },
+          "visibility": false,
+          "description": "Daily Sentinel-1 sea-ice drift (rgpspy vectors on their 5 km EPSG:3413 grid) as animated particles coloured by speed, 0-20 km/day. Only where the day's pairs overlap. Built on the server by build_motion_particles.py (urban-giggle). 2D map only.",
+          "initialOpacity": 1
+        },
+        {
+          "url": "frozon-s1-speed-daily",
+          "name": "Ice Drift Speed Daily 5 km",
+          "time": {
+            "type": "requery",
+            "format": "%Y-%m-%dT%H:%M:%SZ",
+            "enabled": true,
+            "compositeTile": false,
+            "refreshIntervalEnabled": false
+          },
+          "type": "tile",
+          "uuid": "da287394-2d56-4e87-a647-dc21d4288b8d",
+          "style": {
+            "blend": "none",
+            "contrast": 1,
+            "brightness": 1,
+            "saturation": 1
+          },
+          "cogMax": 25,
+          "cogMin": 0,
+          "maxZoom": 25,
+          "minZoom": 0,
+          "cogBands": [
+            "1"
+          ],
+          "cogUnits": "km/day",
+          "demparser": "rgba",
+          "variables": {
+            "legendOrientation": "vertical"
+          },
+          "controlled": false,
+          "sourceType": "stac-collection",
+          "tileformat": "wms",
+          "visibility": false,
+          "cogColormap": "viridis",
+          "cogTransform": true,
+          "cogBandsQuery": [
+            "1"
+          ],
+          "cogResampling": "nearest",
+          "maxNativeZoom": 8,
+          "tileMatrixSet": "EarthSeaIceNorthPolarGIBSOgraphic",
+          "initialOpacity": 1,
+          "throughTileServer": true,
+          "cogExpressionEditable": false
+        },
+        {
+          "url": "frozon-s1-defo-daily",
+          "name": "Divergence Daily 2.5 km",
+          "time": {
+            "type": "requery",
+            "format": "%Y-%m-%dT%H:%M:%SZ",
+            "enabled": true,
+            "compositeTile": false,
+            "refreshIntervalEnabled": false
+          },
+          "type": "tile",
+          "uuid": "dc019efe-bb38-485a-92fb-c94718bc4843",
+          "style": {
+            "blend": "none",
+            "contrast": 1,
+            "brightness": 1,
+            "saturation": 1
+          },
+          "cogMax": 0.1,
+          "cogMin": -0.1,
+          "maxZoom": 25,
+          "minZoom": 0,
+          "cogBands": [
+            "1"
+          ],
+          "cogUnits": "1/day",
+          "demparser": "rgba",
+          "variables": {
+            "legendOrientation": "vertical"
+          },
+          "controlled": false,
+          "sourceType": "stac-collection",
+          "tileformat": "wms",
+          "visibility": false,
+          "cogColormap": "rdbu_r",
+          "cogTransform": true,
+          "cogBandsQuery": [
+            "1"
+          ],
+          "cogResampling": "nearest",
+          "maxNativeZoom": 9,
+          "tileMatrixSet": "EarthSeaIceNorthPolarGIBSOgraphic",
+          "initialOpacity": 1,
+          "throughTileServer": true,
+          "cogExpressionEditable": false
+        },
+        {
+          "url": "frozon-s1-defo-daily",
+          "name": "Vorticity Daily 2.5 km",
+          "time": {
+            "type": "requery",
+            "format": "%Y-%m-%dT%H:%M:%SZ",
+            "enabled": true,
+            "compositeTile": false,
+            "refreshIntervalEnabled": false
+          },
+          "type": "tile",
+          "uuid": "4cf52436-08c4-4a3e-a3df-6f7b0905e712",
+          "style": {
+            "blend": "none",
+            "contrast": 1,
+            "brightness": 1,
+            "saturation": 1
+          },
+          "cogMax": 0.1,
+          "cogMin": -0.1,
+          "maxZoom": 25,
+          "minZoom": 0,
+          "cogBands": [
+            "2"
+          ],
+          "cogUnits": "1/day",
+          "demparser": "rgba",
+          "variables": {
+            "legendOrientation": "vertical"
+          },
+          "controlled": false,
+          "sourceType": "stac-collection",
+          "tileformat": "wms",
+          "visibility": false,
+          "cogColormap": "puor",
+          "cogTransform": true,
+          "cogBandsQuery": [
+            "2"
+          ],
+          "cogResampling": "nearest",
+          "maxNativeZoom": 9,
+          "tileMatrixSet": "EarthSeaIceNorthPolarGIBSOgraphic",
+          "initialOpacity": 1,
+          "throughTileServer": true,
+          "cogExpressionEditable": false
+        },
+        {
+          "url": "frozon-s1-defo-daily",
+          "name": "Shear Daily 2.5 km",
+          "time": {
+            "type": "requery",
+            "format": "%Y-%m-%dT%H:%M:%SZ",
+            "enabled": true,
+            "compositeTile": false,
+            "refreshIntervalEnabled": false
+          },
+          "type": "tile",
+          "uuid": "60f151c8-24d3-49f9-bea1-74f6009f08bb",
+          "style": {
+            "blend": "none",
+            "contrast": 1,
+            "brightness": 1,
+            "saturation": 1
+          },
+          "cogMax": 0.15,
+          "cogMin": 0,
+          "maxZoom": 25,
+          "minZoom": 0,
+          "cogBands": [
+            "3"
+          ],
+          "cogUnits": "1/day",
+          "demparser": "rgba",
+          "variables": {
+            "legendOrientation": "vertical"
+          },
+          "controlled": false,
+          "sourceType": "stac-collection",
+          "tileformat": "wms",
+          "visibility": false,
+          "cogColormap": "magma",
+          "cogTransform": true,
+          "cogBandsQuery": [
+            "3"
+          ],
+          "cogResampling": "nearest",
+          "maxNativeZoom": 9,
+          "tileMatrixSet": "EarthSeaIceNorthPolarGIBSOgraphic",
+          "initialOpacity": 1,
+          "throughTileServer": true,
+          "cogExpressionEditable": false
+        },
+        {
+          "name": "Per Scene Pair",
+          "type": "header",
+          "uuid": "a49c78fe-8cc6-43a5-8d25-7a2fe7036d32",
+          "sublayers": [
+            {
+              "url": "frozon-s1-motion",
+              "name": "Divergence per scene pair 2.5 km",
+              "time": {
+                "type": "requery",
+                "format": "%Y-%m-%dT%H:%M:%SZ",
+                "enabled": true,
+                "compositeTile": false,
+                "refreshIntervalEnabled": false
+              },
+              "type": "tile",
+              "uuid": "56174df9-9643-41ea-b619-98ddbf56a6aa",
+              "style": {
+                "blend": "none",
+                "contrast": 1,
+                "brightness": 1,
+                "saturation": 1
+              },
+              "cogMax": 0.1,
+              "cogMin": -0.1,
+              "maxZoom": 25,
+              "minZoom": 0,
+              "cogBands": [
+                "1"
+              ],
+              "cogUnits": "1/day",
+              "demparser": "rgba",
+              "variables": {
+                "legendOrientation": "vertical"
+              },
+              "controlled": false,
+              "sourceType": "stac-collection",
+              "tileformat": "wms",
+              "visibility": false,
+              "cogColormap": "rdbu_r",
+              "cogTransform": true,
+              "cogBandsQuery": [
+                "1"
+              ],
+              "cogResampling": "nearest",
+              "maxNativeZoom": 9,
+              "tileMatrixSet": "EarthSeaIceNorthPolarGIBSOgraphic",
+              "initialOpacity": 1,
+              "throughTileServer": true,
+              "cogExpressionEditable": false
+            },
+            {
+              "url": "frozon-s1-motion",
+              "name": "Vorticity per scene pair 2.5 km",
+              "time": {
+                "type": "requery",
+                "format": "%Y-%m-%dT%H:%M:%SZ",
+                "enabled": true,
+                "compositeTile": false,
+                "refreshIntervalEnabled": false
+              },
+              "type": "tile",
+              "uuid": "56f4b2bb-2e1b-496f-8c08-a7901416e5af",
+              "style": {
+                "blend": "none",
+                "contrast": 1,
+                "brightness": 1,
+                "saturation": 1
+              },
+              "cogMax": 0.1,
+              "cogMin": -0.1,
+              "maxZoom": 25,
+              "minZoom": 0,
+              "cogBands": [
+                "2"
+              ],
+              "cogUnits": "1/day",
+              "demparser": "rgba",
+              "variables": {
+                "legendOrientation": "vertical"
+              },
+              "controlled": false,
+              "sourceType": "stac-collection",
+              "tileformat": "wms",
+              "visibility": false,
+              "cogColormap": "puor",
+              "cogTransform": true,
+              "cogBandsQuery": [
+                "2"
+              ],
+              "cogResampling": "nearest",
+              "maxNativeZoom": 9,
+              "tileMatrixSet": "EarthSeaIceNorthPolarGIBSOgraphic",
+              "initialOpacity": 1,
+              "throughTileServer": true,
+              "cogExpressionEditable": false
+            },
+            {
+              "url": "frozon-s1-motion",
+              "name": "Shear per scene pair 2.5 km",
+              "time": {
+                "type": "requery",
+                "format": "%Y-%m-%dT%H:%M:%SZ",
+                "enabled": true,
+                "compositeTile": false,
+                "refreshIntervalEnabled": false
+              },
+              "type": "tile",
+              "uuid": "fe0fce08-909d-4963-803d-dc3939a7427f",
+              "style": {
+                "blend": "none",
+                "contrast": 1,
+                "brightness": 1,
+                "saturation": 1
+              },
+              "cogMax": 0.15,
+              "cogMin": 0,
+              "maxZoom": 25,
+              "minZoom": 0,
+              "cogBands": [
+                "3"
+              ],
+              "cogUnits": "1/day",
+              "demparser": "rgba",
+              "variables": {
+                "legendOrientation": "vertical"
+              },
+              "controlled": false,
+              "sourceType": "stac-collection",
+              "tileformat": "wms",
+              "visibility": false,
+              "cogColormap": "magma",
+              "cogTransform": true,
+              "cogBandsQuery": [
+                "3"
+              ],
+              "cogResampling": "nearest",
+              "maxNativeZoom": 9,
+              "tileMatrixSet": "EarthSeaIceNorthPolarGIBSOgraphic",
+              "initialOpacity": 1,
+              "throughTileServer": true,
+              "cogExpressionEditable": false
+            }
+          ],
+          "visibility": false
+        }
+      ],
+      "visibility": false
+    },
+    {
+      "name": "ECMWF",
+      "type": "header",
+      "uuid": "c154dfb3-f165-4cf6-a4ac-b7d3bfd3d735",
+      "expanded": false,
+      "sublayers": [
+        {
+          "url": "Layers/frozon-ecmwf-wind-particles-daily/{time}",
+          "kind": "streamlines",
+          "name": "ECMWF 10m Wind (animated)",
+          "time": {
+            "type": "requery",
+            "format": "%Y/%m/%d/frozon-ecmwf-wind-particles-daily_%Y%m%d.json",
+            "enabled": true,
+            "endProp": "",
+            "startProp": "",
+            "refreshIntervalEnabled": false
+          },
+          "type": "velocity",
+          "uuid": "2e442140-47d2-4cc8-9e5f-91adfab4951f",
+          "variables": {
+            "streamlines": {
+              "fade": 0.94,
+              "frameRate": 30,
+              "lineWidth": 1.2,
+              "colorScale": "RdYlBu_r",
+              "pixelSpeed": 0.12,
+              "maxVelocity": 20,
+              "minVelocity": 0,
+              "particleAge": 90,
+              "particleMultiplier": 0.004
+            }
+          },
+          "visibility": false,
+          "description": "Daily ECMWF Open Data 10 m wind (00z T+0 analysis) as animated particles colored by speed (0-20 m/s). Derived wind_particles product: 25 km EPSG:3413 grid. See DATA_ECMWF.md in the urban-giggle repo. 2D map only.",
+          "initialOpacity": 1
+        },
+        {
+          "url": "Layers/frozon-cmems-ocean-particles-daily/{time}",
+          "kind": "streamlines",
+          "name": "CMEMS Ocean Currents (animated)",
+          "time": {
+            "type": "requery",
+            "format": "%Y/%m/%d/frozon-cmems-ocean-particles-daily_%Y%m%d.json",
+            "enabled": true,
+            "endProp": "",
+            "startProp": "",
+            "refreshIntervalEnabled": false
+          },
+          "type": "velocity",
+          "uuid": "3973397b-ea89-42b3-9bcb-3dcd429306b9",
+          "variables": {
+            "streamlines": {
+              "fade": 0.95,
+              "frameRate": 30,
+              "lineWidth": 1.2,
+              "colorScale": "cool",
+              "pixelSpeed": 4,
+              "maxVelocity": 0.8,
+              "minVelocity": 0,
+              "particleAge": 120,
+              "particleMultiplier": 0.004
+            }
+          },
+          "visibility": false,
+          "description": "Daily-mean CMEMS surface ocean currents (GLOBAL_ANALYSISFORECAST_PHY_001_024, ~0.5 m depth) as animated particles colored by speed (0-0.8 m/s). Derived ocean_particles product: 12.5 km EPSG:3413 grid, land blank. See DATA_CMEMS.md in the urban-giggle repo. 2D map only.",
+          "display_name": "CMEMS Ocean Currents (animated)",
+          "initialOpacity": 1
+        },
+        {
+          "url": "frozon-ecmwf-airtemp-daily",
+          "name": "Air Temperature",
+          "time": {
+            "type": "requery",
+            "enabled": false,
+            "compositeTile": false,
+            "refreshIntervalEnabled": false
+          },
+          "type": "tile",
+          "uuid": "60460354-cae1-4fa5-ba41-0ee0b119d24f",
+          "style": {
+            "blend": "none",
+            "contrast": 1,
+            "brightness": 1,
+            "saturation": 1
+          },
+          "cogMax": 40,
+          "cogMin": -40,
+          "maxZoom": 25,
+          "minZoom": 0,
+          "cogBands": [
+            "1"
+          ],
+          "cogUnits": "C",
+          "demparser": "rgba",
+          "sublayers": [],
+          "variables": {
+            "legendOrientation": "vertical"
+          },
+          "controlled": false,
+          "sourceType": "stac-collection",
+          "tileformat": "wmts",
+          "visibility": false,
+          "cogColormap": "viridis",
+          "cogTransform": true,
+          "cogBandsQuery": [
+            "1"
+          ],
+          "cogResampling": "nearest",
+          "maxNativeZoom": 12,
+          "tileMatrixSet": "EarthSeaIceNorthPolarGIBSOgraphic",
+          "initialOpacity": 1,
+          "throughTileServer": true,
+          "cogExpressionEditable": false
+        }
+      ]
+    },
+    {
+      "name": "OSI SAF",
+      "type": "header",
+      "uuid": "5e47806f-a7bb-411f-b7ec-90e4ef26828d",
+      "expanded": false,
+      "sublayers": [
+        {
+          "url": "frozon-osisaf-icetype-daily",
+          "name": "Type",
+          "time": {
+            "type": "requery",
+            "enabled": true,
+            "compositeTile": false,
+            "refreshIntervalEnabled": false,
+            "format": "%Y-%m-%dT%H:%M:%SZ"
+          },
+          "type": "tile",
+          "uuid": "dc9d0f48-19c8-43d9-bace-10fb576d636c",
+          "style": {
+            "blend": "none",
+            "contrast": 1,
+            "brightness": 1,
+            "saturation": 1
+          },
+          "cogMax": 4,
+          "cogMin": 1,
+          "maxZoom": 25,
+          "minZoom": 0,
+          "cogBands": [
+            "1"
+          ],
+          "demparser": "rgba",
+          "variables": {
+            "legendOrientation": "vertical"
+          },
+          "controlled": false,
+          "sourceType": "stac-collection",
+          "tileformat": "wmts",
+          "visibility": false,
+          "cogColormap": "viridis",
+          "cogTransform": false,
+          "cogBandsQuery": [
+            "1"
+          ],
+          "cogResampling": "nearest",
+          "maxNativeZoom": 12,
+          "tileMatrixSet": "EarthSeaIceNorthPolarGIBSOgraphic",
+          "initialOpacity": 1,
+          "cogColormapJson": "{   \"-1\": [0, 0, 0, 0],   \"1\":  [10, 40, 85, 255],   \"2\":  [37, 90, 165, 255],   \"3\":  [150, 200, 225, 255],   \"4\":  [150, 150, 150, 255] }",
+          "throughTileServer": true,
+          "cogExpressionEditable": false,
+          "cogColormapLabels": "{\"1\": \"Open water (< 30% ice)\", \"2\": \"First-year ice\", \"3\": \"Multiyear (older) ice\", \"4\": \"Ambiguous ice type\"}",
+          "description": "OSI SAF daily sea-ice type (OSI-403). First-year ice formed after the last melt season; multiyear ice has survived at least one. Ambiguous means no type reached 75% probability, or it is summer, when type can't be told reliably."
+        },
+        {
+          "url": "frozon-osisaf-iceedge-daily",
+          "name": "Edge",
+          "time": {
+            "type": "requery",
+            "enabled": true,
+            "compositeTile": false,
+            "refreshIntervalEnabled": false,
+            "format": "%Y-%m-%dT%H:%M:%SZ"
+          },
+          "type": "tile",
+          "uuid": "fcb85072-b693-4b5d-97ed-2461d1418dc5",
+          "style": {
+            "blend": "none",
+            "contrast": 1,
+            "brightness": 1,
+            "saturation": 1
+          },
+          "cogMax": 3,
+          "cogMin": 1,
+          "maxZoom": 25,
+          "minZoom": 0,
+          "cogBands": [
+            "1"
+          ],
+          "demparser": "rgba",
+          "variables": {
+            "legendOrientation": "vertical"
+          },
+          "controlled": false,
+          "sourceType": "stac-collection",
+          "tileformat": "wmts",
+          "visibility": false,
+          "cogColormap": "viridis",
+          "cogTransform": false,
+          "cogBandsQuery": [
+            "1"
+          ],
+          "cogResampling": "nearest",
+          "maxNativeZoom": 12,
+          "tileMatrixSet": "EarthSeaIceNorthPolarGIBSOgraphic",
+          "initialOpacity": 1,
+          "cogColormapJson": "{   \"-1\": [0, 0, 0, 0],   \"1\":  [31, 111, 192, 255],   \"2\":  [158, 202, 225, 255],   \"3\":  [240, 247, 251, 255] }",
+          "throughTileServer": true,
+          "cogExpressionEditable": false,
+          "cogColormapLabels": "{\"1\": \"Open water (< 30% ice)\", \"2\": \"Open ice (30–70%)\", \"3\": \"Closed ice (≥ 70%)\"}",
+          "description": "OSI SAF daily sea-ice edge (OSI-402): ice concentration in three classes, split at 30% and 70%."
+        },
+        {
+          "url": "frozon-osisaf-sic-daily",
+          "name": "Concentration",
+          "time": {
+            "type": "requery",
+            "enabled": true,
+            "compositeTile": false,
+            "refreshIntervalEnabled": false,
+            "format": "%Y-%m-%dT%H:%M:%SZ"
+          },
+          "type": "tile",
+          "uuid": "db995f23-5d48-4100-a5c0-806359fe90bb",
+          "style": {
+            "blend": "none",
+            "contrast": 1,
+            "brightness": 1,
+            "saturation": 1
+          },
+          "cogMax": 100,
+          "cogMin": 0,
+          "maxZoom": 25,
+          "minZoom": 0,
+          "cogBands": [
+            "1"
+          ],
+          "demparser": "rgba",
+          "sublayers": [],
+          "variables": {
+            "legendOrientation": "vertical"
+          },
+          "controlled": false,
+          "sourceType": "stac-collection",
+          "tileformat": "wmts",
+          "visibility": false,
+          "cogColormap": "viridis",
+          "cogTransform": true,
+          "cogBandsQuery": [
+            "1"
+          ],
+          "cogResampling": "nearest",
+          "maxNativeZoom": 12,
+          "tileMatrixSet": "EarthSeaIceNorthPolarGIBSOgraphic",
+          "initialOpacity": 1,
+          "throughTileServer": true,
+          "cogExpressionEditable": false
+        }
+      ]
+    },
+    {
+      "url": "frozon-s1-ew-hh-daily",
+      "name": "Sentinel-1 HH Sigma0 Daily 40 m",
+      "time": {
+        "type": "requery",
+        "format": "%Y-%m-%dT%H:%M:%SZ",
+        "enabled": true,
+        "compositeTile": false,
+        "refreshIntervalEnabled": false
+      },
+      "type": "tile",
+      "uuid": "8f428ecb-00cc-42a1-9009-cd94b1be6b73",
+      "style": {
+        "blend": "none",
+        "contrast": 1,
+        "brightness": 1,
+        "saturation": 1
+      },
+      "cogMax": 0,
+      "cogMin": -25,
+      "maxZoom": 25,
+      "minZoom": 0,
+      "cogBands": [
+        "1"
+      ],
+      "cogUnits": "dB",
+      "demparser": "rgba",
+      "variables": {
+        "legendOrientation": "vertical"
+      },
+      "controlled": false,
+      "sourceType": "stac-collection",
+      "tileformat": "wms",
+      "visibility": false,
+      "cogColormap": "gray",
+      "cogTransform": true,
+      "cogBandsQuery": [
+        "1"
+      ],
+      "cogResampling": "nearest",
+      "maxNativeZoom": 12,
+      "tileMatrixSet": "EarthSeaIceNorthPolarGIBSOgraphic",
+      "initialOpacity": 1,
+      "throughTileServer": true,
+      "cogExpressionEditable": false
+    },
+    {
+      "url": "geodatasets:frozonaoi",
+      "kind": "none",
+      "name": "Areas of Interest",
+      "time": {
+        "type": "requery",
+        "enabled": false,
+        "refreshIntervalEnabled": false
+      },
+      "type": "vector",
+      "uuid": "90d1130e-585f-4816-9acc-c4ac46edfb74",
+      "shape": "circle",
+      "style": {
+        "color": "#1076ef",
+        "radius": 8,
+        "weight": 3,
+        "opacity": 1,
+        "className": "areasofinterest",
+        "fillColor": "#0bf5cd",
+        "fillOpacity": 0.71
+      },
+      "maxZoom": 23,
+      "minZoom": 0,
+      "sublayers": [],
+      "variables": {
+        "style": {
+          "nointeraction": false
+        },
+        "search": "(name)",
+        "noDuplicates": false,
+        "dynamicExtent": false,
+        "hideMainFeature": false,
+        "pathAttachments": {
+          "gradient": {
+            "enabled": false,
+            "connectAllPoints": false
+          }
+        },
+        "layerAttachments": {
+          "labels": {
+            "size": "default",
+            "theme": "default",
+            "enabled": false,
+            "initialVisibility": false
+          },
+          "pairings": {
+            "style": {
+              "color": "#FFFFFF"
+            },
+            "enabled": false,
+            "initialVisibility": false
+          }
+        },
+        "markerAttachments": {
+          "image": {
+            "show": "click",
+            "enabled": false,
+            "angleUnit": "deg",
+            "initialVisibility": false
+          },
+          "model": {
+            "show": "click",
+            "enabled": false,
+            "yawUnit": "deg",
+            "rollUnit": "deg",
+            "invertYaw": false,
+            "pitchUnit": "deg",
+            "invertRoll": false,
+            "invertPitch": false
+          },
+          "bearing": {
+            "color": "#FFFFFF",
+            "enabled": false,
+            "angleUnit": "deg",
+            "useCustomShape": false
+          },
+          "uncertainty": {
+            "color": "#FFFFFF",
+            "enabled": false,
+            "axisUnit": "meters",
+            "angleUnit": "deg",
+            "strokeColor": "#FFFFFF",
+            "initialVisibility": false
+          }
+        },
+        "coordinateAttachments": {
+          "marker": {
+            "color": "#FFFFFF",
+            "enabled": false,
+            "fillColor": "#FFFFFF",
+            "initialVisibility": false
+          }
+        },
+        "getFeaturePropertiesOnClick": false
+      },
+      "controlled": false,
+      "sourceType": "geodatasets",
+      "visibility": true,
+      "description": " [local: copied from ammos draw file 174]",
+      "layer3dType": "clamped",
+      "initialOpacity": 1
+    },
+    {
+      "url": "Arctic_ne_10m_admin_0_countries_usa",
+      "kind": "none",
+      "name": "Polar Countries",
+      "time": {
+        "type": "requery",
+        "enabled": false,
+        "refreshIntervalEnabled": false
+      },
+      "type": "vector",
+      "uuid": "81798749-b3e6-4cff-92c9-fb86098942e8",
+      "shape": "circle",
+      "style": {
+        "color": "#ffffff",
+        "radius": 8,
+        "weight": 3,
+        "opacity": 1,
+        "animation": "none",
+        "className": "polarcountries",
+        "fillColor": "#ffffff",
+        "fillOpacity": 0.25
+      },
+      "maxZoom": 23,
+      "minZoom": 0,
+      "sublayers": [],
+      "variables": {
+        "style": {
+          "nointeraction": false
+        },
+        "search": "(name)",
+        "noDuplicates": false,
+        "dynamicExtent": false,
+        "hideMainFeature": false,
+        "pathAttachments": {
+          "gradient": {
+            "enabled": false,
+            "connectAllPoints": false
+          }
+        },
+        "layerAttachments": {
+          "labels": {
+            "size": "default",
+            "theme": "default",
+            "enabled": false,
+            "initialVisibility": false
+          },
+          "pairings": {
+            "style": {
+              "color": "#FFFFFF"
+            },
+            "enabled": false,
+            "initialVisibility": false
+          }
+        },
+        "legendOrientation": "vertical",
+        "markerAttachments": {
+          "image": {
+            "show": "click",
+            "enabled": false,
+            "angleUnit": "deg",
+            "initialVisibility": false
+          },
+          "model": {
+            "show": "click",
+            "enabled": false,
+            "yawUnit": "deg",
+            "rollUnit": "deg",
+            "invertYaw": false,
+            "pitchUnit": "deg",
+            "invertRoll": false,
+            "invertPitch": false
+          },
+          "bearing": {
+            "color": "#FFFFFF",
+            "enabled": false,
+            "angleUnit": "deg",
+            "useCustomShape": false
+          },
+          "uncertainty": {
+            "color": "#FFFFFF",
+            "enabled": false,
+            "axisUnit": "meters",
+            "angleUnit": "deg",
+            "strokeColor": "#FFFFFF",
+            "initialVisibility": false
+          }
+        },
+        "coordinateAttachments": {
+          "marker": {
+            "color": "#FFFFFF",
+            "enabled": false,
+            "fillColor": "#FFFFFF",
+            "initialVisibility": false
+          }
+        },
+        "getFeaturePropertiesOnClick": false
+      },
+      "controlled": false,
+      "sourceType": "geodatasets",
+      "visibility": false,
+      "layer3dType": "clamped",
+      "initialOpacity": 1
+    },
+    {
+      "url": "https://gibs-b.earthdata.nasa.gov/wmts/epsg3413/best/wmts.cgi?&layer=OSM_Land_Mask&style=default&tilematrixset=250m&Service=WMTS&Request=GetTile&Version=1.0.0&Format=image%2Fpng&TileMatrix={z}&TileCol={x}&TileRow={y}",
+      "name": "Land Mask",
+      "time": {
+        "type": "requery",
+        "format": "%Y-%m-%dT%H:%M:%SZ",
+        "enabled": false,
+        "compositeTile": false,
+        "refreshIntervalEnabled": false
+      },
+      "type": "tile",
+      "uuid": "178840d4-e9a0-4a90-ae28-2fb406d4ea13",
+      "style": {
+        "blend": "none",
+        "contrast": 1,
+        "brightness": 1,
+        "saturation": 1
+      },
+      "maxZoom": 14,
+      "minZoom": 0,
+      "demparser": "rgba",
+      "sublayers": [],
+      "variables": {
+        "legendOrientation": "vertical"
+      },
+      "controlled": false,
+      "sourceType": "url",
+      "tileformat": "wmts",
+      "visibility": true,
+      "cogColormap": "viridis",
+      "description": "Data Source: [GIBS](Sentinel 1 Radar Backscatter)",
+      "cogTransform": false,
+      "cogResampling": "nearest",
+      "maxNativeZoom": 10,
+      "tileMatrixSet": "WebMercatorQuad",
+      "initialOpacity": 1,
+      "throughTileServer": false
+    },
+    {
+      "url": "https://gibs.earthdata.nasa.gov/wmts/epsg3413/best/MODIS_Aqua_Brightness_Temp_Band31_Night/default/{time}/1km/{z}/{y}/{x}.png",
+      "name": "GIBS MODIS Thermal (night, works in winter)",
+      "time": {
+        "type": "requery",
+        "format": "%Y-%m-%dT%H:%M:%SZ",
+        "enabled": true,
+        "compositeTile": false,
+        "refreshIntervalEnabled": false
+      },
+      "type": "tile",
+      "uuid": "78851ce9-a3da-4105-a8a2-88ec53382ffa",
+      "style": {
+        "blend": "none",
+        "contrast": 1,
+        "brightness": 1,
+        "saturation": 1
+      },
+      "maxZoom": 14,
+      "minZoom": 0,
+      "demparser": "rgba",
+      "sublayers": [],
+      "variables": {
+        "legendOrientation": "vertical",
+        "legend": [
+          {
+            "value": "10 °C",
+            "color": "#daa298",
+            "strokecolor": null,
+            "shape": "continuous"
+          },
+          {
+            "value": "0 °C",
+            "color": "#c9868b",
+            "strokecolor": null,
+            "shape": "continuous"
+          },
+          {
+            "value": "-10 °C",
+            "color": "#b9798d",
+            "strokecolor": null,
+            "shape": "continuous"
+          },
+          {
+            "value": "-20 °C",
+            "color": "#a96e93",
+            "strokecolor": null,
+            "shape": "continuous"
+          },
+          {
+            "value": "-30 °C",
+            "color": "#966397",
+            "strokecolor": null,
+            "shape": "continuous"
+          },
+          {
+            "value": "-40 °C",
+            "color": "#7b5795",
+            "strokecolor": null,
+            "shape": "continuous"
+          },
+          {
+            "value": "-50 °C",
+            "color": "#5f4c91",
+            "strokecolor": null,
+            "shape": "continuous"
+          },
+          {
+            "value": "-60 °C",
+            "color": "#44418c",
+            "strokecolor": null,
+            "shape": "continuous"
+          }
+        ]
+      },
+      "controlled": false,
+      "sourceType": "url",
+      "tileformat": "wmts",
+      "visibility": false,
+      "cogColormap": "viridis",
+      "cogTransform": false,
+      "cogResampling": "nearest",
+      "maxNativeZoom": 3,
+      "tileMatrixSet": "WebMercatorQuad",
+      "initialOpacity": 1,
+      "throughTileServer": false,
+      "cogExpressionEditable": false,
+      "description": "NASA GIBS daily night-time brightness temperature (MODIS Aqua, Band 31, 11 µm, 1 km). Works in the polar night. Pale is warm, purple is cold: open water and leads look warm against cold ice, but clouds hide the surface."
+    },
+    {
+      "url": "https://gibs.earthdata.nasa.gov/wmts/epsg3413/best/MODIS_Aqua_CorrectedReflectance_TrueColor/default/{time}/250m/{z}/{y}/{x}.jpeg",
+      "name": "GIBS MODIS True Color",
+      "time": {
+        "type": "requery",
+        "format": "%Y-%m-%dT%H:%M:%SZ",
+        "enabled": true,
+        "compositeTile": false,
+        "refreshIntervalEnabled": false
+      },
+      "type": "tile",
+      "uuid": "2ded93ca-c6a8-4195-96c1-f39806a71b53",
+      "style": {
+        "blend": "none",
+        "contrast": 1,
+        "brightness": 1,
+        "saturation": 1
+      },
+      "maxZoom": 14,
+      "minZoom": 0,
+      "demparser": "rgba",
+      "sublayers": [],
+      "variables": {
+        "legendOrientation": "horizontal"
+      },
+      "controlled": false,
+      "sourceType": "url",
+      "tileformat": "wmts",
+      "visibility": true,
+      "cogColormap": "viridis",
+      "cogTransform": false,
+      "cogResampling": "nearest",
+      "maxNativeZoom": 5,
+      "tileMatrixSet": "WebMercatorQuad",
+      "initialOpacity": 1,
+      "throughTileServer": false,
+      "cogExpressionEditable": false,
+      "description": "NASA GIBS daily true color from MODIS on the Aqua satellite (Terra imagery stops at 2026-12-01). Needs sunlight: in winter the Arctic is dark and only the southern edge of the map shows an image."
+    }
+  ],
+  "panels": {
+    "map": true,
+    "globe": true,
+    "viewer": true
+  },
+  "variables": {
+    "apiRoute": "",
+    "pastUnit": "day",
+    "pastNumber": 3,
+    "forecastUnit": "day",
+    "justification": "right",
+    "forecastNumber": 3
+  },
+  "components": [
+    {
+      "js": "OperationsClock",
+      "on": true,
+      "icon": "clock-fast",
+      "name": "OperationsClock",
+      "variables": {
+        "pastUnit": "day",
+        "futureUnit": "day",
+        "pastNumber": 3,
+        "forecastUnit": "day",
+        "pastInterval": 7,
+        "forecastNumber": 3,
+        "futureInterval": 7,
+        "useInitialStartTime": true
+      }
+    }
+  ],
+  "projection": {
+    "epsg": "EPSG:3413",
+    "proj": "+proj=stere +lat_0=90 +lat_ts=70 +lon_0=-45 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs",
+    "bounds": [
+      -4194304,
+      -4194304,
+      4194304,
+      4194304
+    ],
+    "custom": true,
+    "origin": [
+      -4194304,
+      4194304
+    ],
+    "xmlpath": "",
+    "globeproj": "webmercator",
+    "reszoomlevel": 0,
+    "resunitsperpixel": 16384
+  },
+  "coordinates": {
+    "coorden": false,
+    "coordll": true,
+    "coordmain": "ll",
+    "coordlatoffset": 0,
+    "coordlngoffset": 0,
+    "coordcustomproj": true,
+    "coordsecondaryproj": false,
+    "coordcustomprojname": "EPSG 3413 GIBS",
+    "coordcustomprojnamex": "Easting",
+    "coordcustomprojnamey": "Northing",
+    "coordcustomprojnamez": "WGS84"
+  },
+  "panelSettings": {}
+}
