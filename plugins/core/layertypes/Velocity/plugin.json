@@ -38,6 +38,16 @@
       "extensions": [".geojson", ".json"],
       "description": "GeoJSON point features used to seed the 'particles' (rain) animation kind.",
       "procurement": "Any GeoJSON point FeatureCollection."
+    },
+    {
+      "label": "Point vectors for arrows",
+      "category": "velocity",
+      "standards": ["GeoJSON"],
+      "formats": ["geojson", "json"],
+      "extensions": [".geojson", ".json"],
+      "urlSchemes": ["{url} (relative to mission dir or absolute)", "geodatasets:{name}", "api"],
+      "description": "GeoJSON point features with a speed and a true-north direction of travel (degrees). Drawn by the 'arrows' kind.",
+      "procurement": "Any GeoJSON point FeatureCollection with speed and direction properties."
     }
   ],
   "config": {
@@ -67,7 +77,7 @@
               {
                 "field": "kind",
                 "name": "Kind of Layer",
-                "description": "The kind of velocity layer: streamlines, particles, arrows (in development), or windbarbs (in development).",
+                "description": "The kind of velocity layer: streamlines, particles, arrows (GeoJSON points with a speed and a direction), or windbarbs (in development).",
                 "type": "dropdown",
                 "width": 2,
                 "default": "streamlines",
@@ -93,7 +103,7 @@
               {
                 "field": "url",
                 "name": "URL",
-                "description": "A file path that points to a geojson, gribjson (streamlines only), or geotiff (arrows only). If the path is relative, it will be relative to the mission's directory. The URL must contain a proper placeholder ending such as: {z}/{x}/{y}.png.",
+                "description": "A file path that points to a geojson (particles and arrows) or gribjson (streamlines only). Arrows also accept geodatasets:{name}. If the path is relative, it will be relative to the mission's directory. The URL must contain a proper placeholder ending such as: {z}/{x}/{y}.png.",
                 "type": "text",
                 "width": 12,
                 "required": true,
@@ -320,6 +330,92 @@
                 "description": "Particle speed factor. Default 0.1",
                 "type": "number",
                 "width": 2
+              }
+            ]
+          },
+          {
+            "subname": "Arrows",
+            "subdescription": "Styling options for arrows. Vectors are averaged so that arrows keep an even spacing on screen at every zoom.",
+            "components": [
+              {
+                "field": "variables.arrows.speedProp",
+                "name": "Speed Property",
+                "description": "Feature property holding the speed. Default: speed",
+                "type": "text",
+                "width": 3
+              },
+              {
+                "field": "variables.arrows.directionProp",
+                "name": "Direction Property",
+                "description": "Feature property holding the direction of travel, in degrees clockwise from true north. Default: direction",
+                "type": "text",
+                "width": 3
+              },
+              {
+                "field": "variables.arrows.units",
+                "name": "Units",
+                "description": "Units shown in the legend and popup, such as 'km/day'.",
+                "type": "textnotrim",
+                "width": 3
+              },
+              {
+                "field": "variables.arrows.spacing",
+                "name": "Arrow Spacing",
+                "description": "Smallest distance between arrows on screen (px). Default: 28",
+                "type": "number",
+                "width": 3
+              }
+            ]
+          },
+          {
+            "components": [
+              {
+                "field": "variables.arrows.minVelocity",
+                "name": "Min Velocity",
+                "description": "Start of the first color class. Default: 0",
+                "type": "number",
+                "width": 3
+              },
+              {
+                "field": "variables.arrows.maxVelocity",
+                "name": "Max Velocity",
+                "description": "Start of the last, open-ended color class, and the speed at which arrows reach full length. Default: 15",
+                "type": "number",
+                "width": 3
+              },
+              {
+                "field": "variables.arrows.classes",
+                "name": "Color Classes",
+                "description": "Number of color classes. Default: 6",
+                "type": "number",
+                "width": 3,
+                "min": 1,
+                "step": 1
+              },
+              {
+                "field": "variables.arrows.calmVelocity",
+                "name": "Calm Velocity",
+                "description": "Speeds below this are drawn as a grey dot without a direction. Default: 0 (off)",
+                "type": "number",
+                "width": 3
+              }
+            ]
+          },
+          {
+            "components": [
+              {
+                "field": "variables.arrows.lineWidth",
+                "name": "Line Width",
+                "description": "Arrow line width (px). Default: 1.8",
+                "type": "number",
+                "width": 3
+              },
+              {
+                "field": "variables.arrows.colorScale",
+                "name": "Color Scale",
+                "description": "A colormap name (such as viridis or plasma_r) or a comma-separated list of hex colors, slowest first. Leave blank for the default cool-to-warm scale.",
+                "type": "text",
+                "width": 6
               }
             ]
           }

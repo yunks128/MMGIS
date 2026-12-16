@@ -32,3 +32,6 @@ The file has settings only, no data. The server also needs:
 - Areas of Interest reads the geodataset `frozonaoi`. On ammos it reads
   `API:drawn:174`.
 - ICESat-2 points read `lodtiles:is2freeboard`.
+- Ice Motion Vectors Daily (15 km) is a velocity layer of kind `arrows`: static
+  arrows thinned to the zoom and coloured by speed (km/day). On ammos it is a
+  vector layer with bearing markers.

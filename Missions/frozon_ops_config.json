@@ -538,55 +538,36 @@
       "uuid": "264fcc0a-9eab-4e9e-be37-135b2d167222",
       "sublayers": [
         {
-          "name": "Ice Motion Vectors Daily (15 km)",
-          "type": "vector",
-          "kind": "none",
-          "visibility": false,
-          "sourceType": "geodatasets",
           "url": "geodatasets:frozons1motion",
-          "minZoom": 0,
-          "maxZoom": 25,
-          "layer3dType": "clamped",
-          "initialOpacity": 1,
-          "controlled": false,
-          "style": {
-            "color": "#00E5FF",
-            "opacity": 1,
-            "fillColor": "#00E5FF",
-            "fillOpacity": 0.9,
-            "weight": 2,
-            "radius": 5,
-            "shapeIcon": "arrow-up-bold",
-            "animation": "none",
-            "className": "icemotionvectorsdaily(15km)"
-          },
-          "shape": "none",
+          "name": "Ice Motion Vectors Daily (15 km)",
           "time": {
-            "enabled": true,
             "type": "requery",
             "format": "%Y-%m-%dT%H:%M:%SZ",
+            "enabled": true,
             "refreshIntervalEnabled": false
           },
+          "uuid": "5ac0e795-4514-4993-918e-6b5489f6bf61",
+          "maxZoom": 25,
+          "minZoom": 0,
+          "controlled": false,
+          "visibility": false,
+          "initialOpacity": 1,
+          "type": "velocity",
+          "kind": "arrows",
+          "description": "Daily Sentinel-1 sea-ice drift on a 15 km grid. Arrows are averaged to suit the zoom; colour and length show speed (km/day). Click an arrow for its value.",
           "variables": {
-            "legendOrientation": "vertical",
-            "dynamicExtent": false,
-            "noDuplicates": false,
-            "getFeaturePropertiesOnClick": false,
-            "style": {
-              "nointeraction": false
-            },
-            "markerAttachments": {
-              "bearing": {
-                "enabled": true,
-                "angleProp": "dir_to",
-                "angleUnit": "deg",
-                "color": "#00E5FF",
-                "useCustomShape": true
-              }
-            },
-            "hideMainFeature": false
-          },
-          "uuid": "5ac0e795-4514-4993-918e-6b5489f6bf61"
+            "arrows": {
+              "speedProp": "speed_km_day",
+              "directionProp": "dir_to",
+              "units": "km/day",
+              "minVelocity": 0,
+              "maxVelocity": 15,
+              "classes": 6,
+              "calmVelocity": 1,
+              "spacing": 28,
+              "lineWidth": 1.8
+            }
+          }
         },
         {
           "url": "Layers/frozon-s1-motion-particles-daily/{time}",

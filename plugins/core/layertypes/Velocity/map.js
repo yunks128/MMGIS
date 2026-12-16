@@ -1,8 +1,9 @@
 /**
  * Velocity layer type — map renderer.
  *
- * Renders an animated vector field (wind/current) on the 2D map: either
- * `streamlines` (leaflet-velocity) or `particles` (leaflet "rain"). The
+ * Renders a vector field (wind/current/drift) on the 2D map: animated as
+ * `streamlines` (leaflet-velocity) or `particles` (leaflet "rain"), or static as
+ * `arrows` thinned to the zoom (ArrowFieldLayer). The
  * engine-neutral data capture (time tokens, injectable params, dynamic-extent
  * re-querying) is done via LayerCapturer; view-change subscriptions go through
  * the MapRenderer middleware. The `L.velocityLayer`/`L.rain` constructors are
@@ -22,16 +23,24 @@ import {
     ProjectedVelocityLayer,
     projectedVelocityLayer,
 } from './ProjectedVelocityLayer'
+import { arrowFieldLayer } from './ArrowFieldLayer'
+import { resolveArrowOptions } from './arrowField'
 
 // Layers whose fade-out subscription is already installed. `make` runs on every
 // re-show (see `setVisibility`), while the subscription is per layer for the life
 // of the map — the handler resolves the current layer at fire time.
 const fadeOnViewChange = new Set()
 
+// Latest arrows request per layer, so a slow response for a date the user has
+// already left can't overwrite the newer one.
+const arrowRequests = new Map()
+
 function make(layerObj, ctx = {}) {
     const { evenIfOff, forceGeoJSON, mapContext } = ctx
     const mctx = MapRenderer.context(mapContext)
     const L = mctx.raw
+    const arrowRequest = (arrowRequests.get(layerObj.name) || 0) + 1
+    arrowRequests.set(layerObj.name, arrowRequest)
 
     return new Promise((resolve) => {
         if (forceGeoJSON) add(forceGeoJSON)
@@ -59,6 +68,14 @@ function make(layerObj, ctx = {}) {
             )
 
         function add(data) {
+            if (layerObj.kind === 'arrows') {
+                if (arrowRequests.get(layerObj.name) === arrowRequest)
+                    addArrows(layerObj, data, ctx.inPlace === true)
+                L_._layersLoaded[L_._layersOrdered.indexOf(layerObj.name)] = true
+                L_.Map_.allLayersLoaded()
+                resolve()
+                return
+            }
             if (layerObj.type == 'velocity') {
                 if (
                     layerObj.kind == 'streamlines' ||
@@ -251,6 +268,20 @@ function make(layerObj, ctx = {}) {
     })
 }
 
+function addArrows(layerObj, data, inPlace) {
+    const current = L_.layers.layer[layerObj.name]
+    if (inPlace && typeof current?.setData === 'function') {
+        current.setData(data)
+        return
+    }
+    // Overlapping makes would otherwise leave the earlier layer on the map.
+    L_.Map_.rmNotNull(current)
+    L_.layers.layer[layerObj.name] = arrowFieldLayer(data, {
+        arrows: resolveArrowOptions(layerObj.variables?.arrows, colormapData),
+        opacity: L_.layers.opacity[layerObj.name] ?? 1,
+    })
+}
+
 /**
  * A velocity field is an animation over a captured data window, not a static
  * layer: showing it again has to recapture and rebuild it (the streamline and
@@ -266,7 +297,7 @@ async function setVisibility(layerObj, ctx = {}) {
     }
 
     if (!ctx.hadToMake) {
-        if (['streamlines', 'particles'].includes(layerObj.kind))
+        if (['streamlines', 'particles', 'arrows'].includes(layerObj.kind))
             L_.Map_.rmNotNull(L_.layers.layer[name])
 
         await L_.Map_.makeLayer(layerObj, true, null, null, true)
@@ -286,8 +317,11 @@ async function setVisibility(layerObj, ctx = {}) {
  */
 function timeChange(layerObj, ctx = {}) {
     if (layerObj.time?.enabled !== true) return
-    if (!['streamlines', 'particles'].includes(layerObj.kind)) return
     if (!L_.layers.on[layerObj.name]) return
+    // Nothing is animating, so arrows swap their data without a blank frame.
+    if (layerObj.kind === 'arrows')
+        return make(layerObj, { evenIfOff: ctx.evenIfOff, inPlace: true })
+    if (!['streamlines', 'particles'].includes(layerObj.kind)) return
 
     L_.toggleLayer(L_.layers.data[layerObj.name], ctx.skipOrderedBringToFront)
     L_.toggleLayer(L_.layers.data[layerObj.name], ctx.skipOrderedBringToFront)
